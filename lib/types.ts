@@ -17,6 +17,8 @@ export interface PRDSession {
   currentVersion?: PRDVersion;
   features?: RoadmapFeature[];
   tasks?: PrdTask[];
+  designMdContent?: string | null;
+  stitchPrompt?: string | null;
 }
 
 export interface PRDVersion {

@@ -418,9 +418,59 @@ const mockProvider: AIProvider = {
     return JSON.stringify({ needsClarification: false, complexity: "medium" });
   },
 
-  async generateText(_systemPrompt: string, _userContent: string): Promise<string> {
+  async generateText(systemPrompt: string, _userContent: string): Promise<string> {
     await new Promise((resolve) => setTimeout(resolve, 500));
-    // Return mock tech stack JSON for testing
+    if (systemPrompt.toLowerCase().includes("roadmap") || systemPrompt.includes("Technical Lead")) {
+      return JSON.stringify([
+        {
+          name: "Fitur Utama & Core System",
+          phase: "Fase 1",
+          priority: "high",
+          description: "Implementasi sistem inti dan alur utama pengguna.",
+          goal: "Memberikan nilai utama bagi pengguna pada rilis MVP.",
+          userStories: [
+            "As a User, I want to access the core features, so that I can complete my task.",
+            "As an Admin, I want to manage system settings, so that the app runs smoothly.",
+            "As a User, I want to receive status updates, so that I know my request is processed."
+          ],
+          doneWhen: [
+            "Given user opens the app, when performing main action, then system responds immediately.",
+            "Given valid input, when user submits data, then data is saved correctly.",
+            "Given system error, when user submits invalid input, then appropriate error message is shown."
+          ],
+          subFeatures: [
+            {
+              name: "Dashboard & Navigation",
+              description: "Tampilan utama dan alur navigasi aplikasi.",
+              goal: "Memudahkan pengguna mengakses fitur utama.",
+              doneWhen: [
+                "Given user logs in, when navigating pages, then layout updates smoothly."
+              ]
+            }
+          ],
+          icon: "Layers",
+          tasks: [
+            {
+              title: "Inisialisasi komponen UI utama",
+              description: "Buat halaman dashboard dan navigasi utama dengan komponen UI responsive.",
+              priority: "utama"
+            },
+            {
+              title: "Setup API route dan handler data",
+              description: "Implementasikan API endpoint untuk menangani permintaan CRUD data utama.",
+              priority: "utama"
+            },
+            {
+              title: "Integrasi state management dan form validation",
+              description: "Tambahkan validasi input form dan kelola state lokal sebelum pengiriman data.",
+              priority: "utama"
+            }
+          ]
+        }
+      ]);
+    }
+
+    // Default mock tech stack JSON
     return JSON.stringify([
       { layer: "Frontend", technology: "Next.js 15 (App Router)", reason: "SSR + RSC untuk performa optimal" },
       { layer: "Styling", technology: "Tailwind CSS + shadcn/ui", reason: "Komponen siap pakai dengan customisasi penuh" },

@@ -8,6 +8,7 @@ import { ROADMAP_PROMPT } from "@/lib/prd-prompt";
 import { headers } from "next/headers";
 import { nanoid } from "nanoid";
 import type { RoadmapFeature } from "@/lib/types";
+import { safeParseJSON } from "@/lib/json-repair";
 
 export const maxDuration = 300;
 
@@ -73,17 +74,16 @@ export async function POST(
       `PRD Content:\n\n${latestVersion.content}`
     );
 
-    // Parse AI response
-    let featuresData: RoadmapFeature[];
-    try {
-      const match = rawJson.match(/\[[\s\S]*\]/);
-      if (!match) throw new Error("No array found in response");
-      featuresData = JSON.parse(match[0]);
-      if (!Array.isArray(featuresData)) throw new Error("Expected array");
-    } catch (parseError) {
-      console.error("Roadmap JSON parsing failed. Raw response was:", rawJson);
-      console.error("Parsing error details:", parseError);
-      return NextResponse.json({ error: "AI returned invalid JSON for roadmap" }, { status: 500 });
+    // Parse AI response safely with repair fallback
+    const parsedData = safeParseJSON<any[]>(rawJson);
+    const featuresData = Array.isArray(parsedData) ? parsedData : [];
+
+    if (featuresData.length === 0) {
+      console.error("Roadmap JSON parsing failed. Raw response snippet:", rawJson.slice(0, 500));
+      return NextResponse.json(
+        { error: "Format roadmap AI tidak valid. Silakan klik 'Generate ulang'." },
+        { status: 400 }
+      );
     }
 
     // Delete existing features (cascade deletes tasks too)

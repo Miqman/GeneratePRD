@@ -97,35 +97,52 @@ export function ImplementasiDropdown({ sessionId, prdContent, title, language }:
 
       const taskList = tasks
         .filter((t) => t.status === "belum_mulai" || t.status === "dikerjakan")
-        .slice(0, 20)
-        .map((t, i) => `${i + 1}. [${t.featureName}] ${t.title}\n   ID: ${t.id}\n   ${t.description}`)
+        .slice(0, 25)
+        .map((t, i) => `### Task ${i + 1}: ${t.title}\n- **ID:** \`${t.id}\`\n- **Feature:** ${t.featureName}\n- **Priority:** ${t.priority}\n- **Description:** ${t.description}`)
         .join("\n\n");
 
       const prompt = [
-        `# Instruksi untuk AI Agent — ${title}`,
+        `# 🤖 AI AGENT EXECUTION INSTRUCTIONS`,
+        `> **Project:** ${title}`,
+        `> **Role:** Senior Software Engineer & Agentic Coder`,
+        `> **Goal:** Implement the tasks below in order and update task status via API.`,
         ``,
-        `Kamu adalah developer yang akan mengimplementasikan fitur-fitur berikut berdasarkan PRD.`,
+        `---`,
         ``,
-        `## PRD Summary`,
-        prdContent.slice(0, 2000),
-        `... [PRD dipotong untuk brevity]`,
+        `## 📄 PRD Executive Summary`,
+        prdContent.slice(0, 1500),
+        `... [Ringkasan PRD]`,
         ``,
-        `## Daftar Task yang Perlu Dikerjakan`,
-        taskList || "(belum ada task — generate roadmap terlebih dahulu di halaman PRD)",
+        `---`,
         ``,
-        `## Instruksi`,
-        `1. Kerjakan task satu per satu secara urut.`,
-        `2. Setelah task selesai, update statusnya via API:`,
-        `   \`\`\``,
-        `   PATCH ${apiBase}/api/prd/${sessionId}/tasks/<TASK_ID>`,
-        `   Headers: X-Agent-Key: ${agentKey}`,
-        `   Body: {"status": "selesai"}`,
-        `   \`\`\``,
-        `3. Status yang valid: belum_mulai | dikerjakan | selesai | gagal`,
-        `4. Tandai "dikerjakan" saat mulai, "selesai" setelah selesai.`,
-        `5. Jika task gagal, set "gagal" dan lanjut ke task berikutnya.`,
+        `## 📋 Task Queue (${tasks.length} total tasks)`,
+        taskList || "(Belum ada task — silakan generate roadmap/tasks lebih dahulu)",
         ``,
-        `Mulai dari task nomor 1. Buat kodenya, test, lalu update status.`,
+        `---`,
+        ``,
+        `## 🔄 Real-Time Status Synchronization API`,
+        `Setiap kali kamu mulai atau menyelesaikan suatu task, kamu WAJIB meng-update statusnya via API:`,
+        ``,
+        `- **API Endpoint:** \`PATCH ${apiBase}/api/prd/${sessionId}/tasks/<TASK_ID>\``,
+        `- **Headers:** \`X-Agent-Key: ${agentKey}\`, \`Content-Type: application/json\``,
+        `- **Status Enum:** \`belum_mulai\` | \`dikerjakan\` | \`selesai\` | \`gagal\``,
+        ``,
+        `### Contoh Call HTTP / cURL:`,
+        `\`\`\`bash`,
+        `curl -X PATCH "${apiBase}/api/prd/${sessionId}/tasks/<TASK_ID>" \\`,
+        `  -H "Content-Type: application/json" \\`,
+        `  -H "X-Agent-Key: ${agentKey}" \\`,
+        `  -d '{"status": "selesai"}'`,
+        `\`\`\``,
+        ``,
+        `---`,
+        ``,
+        `## 🚀 Workflow Langkah Demi Langkah`,
+        `1. Ambil task pertama dengan status \`belum_mulai\`.`,
+        `2. Kirim PATCH API untuk ubah status task tersebut menjadi \`dikerjakan\`.`,
+        `3. Tulis kode, buat unit test, dan pastikan fitur berjalan lancar.`,
+        `4. Kirim PATCH API untuk ubah status task menjadi \`selesai\` (atau \`gagal\` jika terjadi error yang memblokir).`,
+        `5. Lanjutkan ke task berikutnya.`,
       ].join("\n");
 
       await navigator.clipboard.writeText(prompt);

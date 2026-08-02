@@ -86,7 +86,7 @@ export default function LandingPage() {
   const { data: session, isPending } = useSession();
 
   // Flow state
-  const [flowStep, setFlowStep] = useState<FlowStep>("selectMode");
+  const [flowStep, setFlowStep] = useState<FlowStep>("input");
   const [prompt, setPrompt] = useState("");
   const [language, setLanguage] = useState<"id" | "en">("id");
   const [charCount, setCharCount] = useState(0);
@@ -398,25 +398,28 @@ export default function LandingPage() {
         {/* Hero Section */}
         <div className="text-center mb-8 w-full flex flex-col items-center">
           <h1 className="text-headline-lg-mobile md:text-headline-xl font-headline-lg-mobile md:font-headline-xl text-on-surface tracking-tight mb-3">
-            Rancang dokumen produkmu
+            Dari Ide Mentah ke <span className="text-primary">Task Siap Eksekusi AI</span>
           </h1>
-          <p className="text-body-sm md:text-body-lg font-body-sm md:font-body-lg text-text-secondary max-w-lg mx-auto leading-relaxed">
-            {flowStep === "selectMode" && "Pilih jenis dokumen yang ingin kamu generate dengan AI."}
-            {flowStep === "input" && "Ceritakan ide proyekmu, AI akan membuat PRD lengkap untukmu."}
+          <p className="text-body-sm md:text-body-lg font-body-sm md:font-body-lg text-text-secondary max-w-xl mx-auto leading-relaxed">
+            {flowStep === "input" && "Rancang PRD lengkap, tetapkan Tech Stack, pecah ke Task Board, dan eksekusi otomatis bersama AI Agent."}
             {flowStep === "techStack" && "Siapa yang tentukan tech stack project ini?"}
             {flowStep === "techStackForm" && "Pilih teknologi yang ingin kamu gunakan."}
             {flowStep === "clarify" && "Bantu AI pahami proyekmu lebih baik."}
-            {flowStep === "generating" && "AI sedang bekerja untuk kamu..."}
+            {flowStep === "generating" && "AI sedang merancang PRD dan task board kamu..."}
           </p>
         </div>
 
         {/* ─── Step breadcrumb ─── */}
-        {flowStep !== "selectMode" && flowStep !== "generating" && (
+        {flowStep !== "generating" && (
           <div className="flex items-center gap-2 mb-6 text-xs text-text-secondary">
-            <button onClick={goBack} className="hover:text-primary transition-colors cursor-pointer flex items-center gap-1">
-              ← Kembali
-            </button>
-            <span className="text-border-subtle">·</span>
+            {flowStep !== "input" && (
+              <>
+                <button onClick={goBack} className="hover:text-primary transition-colors cursor-pointer flex items-center gap-1">
+                  ← Kembali
+                </button>
+                <span className="text-border-subtle">·</span>
+              </>
+            )}
             <span className={flowStep === "input" ? "text-primary font-medium" : ""}>Prompt</span>
             <ChevronRight className="w-3 h-3 opacity-40" />
             <span className={flowStep === "techStack" || flowStep === "techStackForm" ? "text-primary font-medium" : ""}>
@@ -426,49 +429,6 @@ export default function LandingPage() {
             <span className={flowStep === "clarify" ? "text-primary font-medium" : ""}>Clarify</span>
             <ChevronRight className="w-3 h-3 opacity-40" />
             <span>Generate</span>
-          </div>
-        )}
-
-        {/* ─── STEP 0: Pilih Jenis Dokumen ─── */}
-        {flowStep === "selectMode" && (
-          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl animate-fade-in-up">
-            {/* PRD Card */}
-            <button
-              id="select-prd-btn"
-              onClick={handleSelectPRD}
-              className="group text-left p-6 rounded-xl border border-border-subtle bg-surface-container-high hover:border-primary/50 hover:bg-primary/5 transition-all duration-200 cursor-pointer hover:shadow-lg hover:shadow-primary/10 active:scale-[0.98]"
-            >
-              <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center mb-4 group-hover:bg-primary/20 transition-colors">
-                <FileText className="w-5 h-5 text-primary" />
-              </div>
-              <h2 className="text-base font-bold text-on-surface mb-1.5 group-hover:text-primary transition-colors">
-                Generate PRD
-              </h2>
-              <p className="text-sm text-text-secondary leading-relaxed">
-                Ubah ide mentah menjadi Product Requirements Document lengkap siap pakai.
-              </p>
-              <div className="mt-4 text-xs text-primary font-medium opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
-                Mulai buat PRD →
-              </div>
-            </button>
-
-            {/* Stitch Card */}
-            <Link href="/stitch" id="select-stitch-btn">
-              <div className="group text-left p-6 rounded-xl border border-border-subtle bg-surface-container-high hover:border-secondary/60 hover:bg-secondary/5 transition-all duration-200 cursor-pointer hover:shadow-lg hover:shadow-secondary/10 active:scale-[0.98] h-full">
-                <div className="w-10 h-10 rounded-lg bg-secondary/10 border border-secondary/20 flex items-center justify-center mb-4 group-hover:bg-secondary/20 transition-colors">
-                  <Wand2 className="w-5 h-5 text-secondary" />
-                </div>
-                <h2 className="text-base font-bold text-on-surface mb-1.5 group-hover:text-secondary transition-colors">
-                  Generate DESIGN.md
-                </h2>
-                <p className="text-sm text-text-secondary leading-relaxed">
-                  Upload screenshot web &amp; app, generate DESIGN.md lengkap + Stitch Prompt siap pakai.
-                </p>
-                <div className="mt-4 text-xs text-secondary font-medium opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1">
-                  Upload Screenshot →
-                </div>
-              </div>
-            </Link>
           </div>
         )}
 
@@ -498,7 +458,24 @@ export default function LandingPage() {
                 placeholder="Contoh: 'Aplikasi pelacak keuangan harian terintegrasi dengan WhatsApp bot, memiliki dashboard grafik pengeluaran bulanan dan kategori otomatis...'"
                 className="w-full bg-transparent text-text-primary font-body-md text-body-md placeholder-text-secondary focus:ring-0 border-none resize-none p-0 outline-none leading-relaxed min-h-[120px]"
               />
-              <div className="flex items-center justify-between mt-stack-md pt-stack-sm border-t border-border-subtle/50">
+
+              {/* Feature Toggles */}
+              <div className="flex flex-wrap items-center gap-4 mt-3 pt-3 border-t border-border-subtle/40 text-xs text-text-secondary">
+                <label className="flex items-center gap-1.5 cursor-pointer hover:text-on-surface transition-colors">
+                  <input type="checkbox" defaultChecked readOnly className="rounded border-border-subtle text-primary bg-surface-container" />
+                  <span>PRD &amp; Tech Stack</span>
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer hover:text-on-surface transition-colors">
+                  <input type="checkbox" defaultChecked readOnly className="rounded border-border-subtle text-primary bg-surface-container" />
+                  <span>DESIGN.md (UI Spec)</span>
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer hover:text-on-surface transition-colors">
+                  <input type="checkbox" defaultChecked readOnly className="rounded border-border-subtle text-primary bg-surface-container" />
+                  <span>Auto Task Breakdown</span>
+                </label>
+              </div>
+
+              <div className="flex items-center justify-between mt-4 pt-3 border-t border-border-subtle/50">
                 <Select value={language} onValueChange={(v) => setLanguage(v as "id" | "en")}>
                   <SelectTrigger
                     id="language-select"
@@ -521,11 +498,49 @@ export default function LandingPage() {
                     id="generate-btn"
                     onClick={handleSubmitPrompt}
                     disabled={prompt.trim().length < 10}
-                    className="bg-primary text-on-primary p-3 rounded-lg hover:bg-primary-fixed transition-all duration-200 hover:shadow-[0_0_20px_rgba(94,237,137,0.25)] active:scale-95 flex items-center justify-center w-10 h-10 shrink-0 cursor-pointer disabled:opacity-40"
+                    className="bg-primary text-on-primary px-4 py-2 rounded-lg hover:bg-primary-fixed transition-all duration-200 hover:shadow-[0_0_20px_rgba(94,237,137,0.25)] active:scale-95 flex items-center gap-2 font-medium text-xs cursor-pointer disabled:opacity-40"
                   >
-                    <ArrowUp className="w-5 h-5 stroke-[2.5]" />
+                    <span>Lanjut ke Tech Stack</span>
+                    <ArrowUp className="w-4 h-4 stroke-[2.5] rotate-90" />
                   </Button>
                 </div>
+              </div>
+            </div>
+
+            {/* AI Product-to-Agent Pipeline Diagram */}
+            <div className="w-full mt-10 p-6 rounded-2xl border border-border-subtle bg-surface-container-high/60 backdrop-blur shadow-sm">
+              <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider text-center mb-6">
+                Alur Kerja Product-to-Agent Pipeline
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-center">
+                <div className="p-3.5 rounded-xl bg-surface-container border border-border-subtle/50 flex flex-col items-center">
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs mb-2">1</div>
+                  <p className="text-xs font-bold text-on-surface">Prompt Ide</p>
+                  <p className="text-[11px] text-text-secondary mt-1 leading-snug">Ketik konsep ide produkmu</p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-surface-container border border-border-subtle/50 flex flex-col items-center">
+                  <div className="w-8 h-8 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center font-bold text-xs mb-2">2</div>
+                  <p className="text-xs font-bold text-on-surface">Auto PRD Specs</p>
+                  <p className="text-[11px] text-text-secondary mt-1 leading-snug">Rancang PRD &amp; Tech Stack</p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-surface-container border border-border-subtle/50 flex flex-col items-center">
+                  <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold text-xs mb-2">3</div>
+                  <p className="text-xs font-bold text-on-surface">Task Breakdown</p>
+                  <p className="text-[11px] text-text-secondary mt-1 leading-snug">Dekomposisi ke Kanban tasks</p>
+                </div>
+                <div className="p-3.5 rounded-xl bg-surface-container border border-border-subtle/50 flex flex-col items-center">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold text-xs mb-2">4</div>
+                  <p className="text-xs font-bold text-on-surface">AI Agent Sync</p>
+                  <p className="text-[11px] text-text-secondary mt-1 leading-snug">Live status update via API</p>
+                </div>
+              </div>
+
+              <div className="mt-6 pt-4 border-t border-border-subtle/40 flex flex-wrap items-center justify-center gap-2 text-[11px] text-text-secondary">
+                <span>Kompatibel dengan AI Coding Agents:</span>
+                <span className="px-2 py-0.5 rounded bg-surface-container border border-border-subtle text-on-surface font-mono">Cursor</span>
+                <span className="px-2 py-0.5 rounded bg-surface-container border border-border-subtle text-on-surface font-mono">Claude Code</span>
+                <span className="px-2 py-0.5 rounded bg-surface-container border border-border-subtle text-on-surface font-mono">Antigravity</span>
+                <span className="px-2 py-0.5 rounded bg-surface-container border border-border-subtle text-on-surface font-mono">AutoGPT</span>
               </div>
             </div>
           </div>

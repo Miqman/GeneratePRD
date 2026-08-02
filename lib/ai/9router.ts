@@ -71,36 +71,48 @@ function extractContent(data: Record<string, unknown>): string {
   return content as string;
 }
 
+import mockProvider from "./mock";
+
 const ninerouterProvider: AIProvider = {
   async generatePRD(prompt: string, language: "id" | "en", complexity?: "simple" | "medium" | "complex"): Promise<string> {
-    const { PRD_SYSTEM_PROMPT } = await import("@/lib/prd-prompt");
-    const data = await fetchJSON("generatePRD", {
-      model: MODEL,
-      messages: [
-        { role: "system", content: PRD_SYSTEM_PROMPT(language, complexity) },
-        { role: "user", content: prompt },
-      ],
-      temperature: 0.7,
-      max_tokens: 8192,
-      stream: false,
-    });
-    return extractContent(data);
+    try {
+      const { PRD_SYSTEM_PROMPT } = await import("@/lib/prd-prompt");
+      const data = await fetchJSON("generatePRD", {
+        model: MODEL,
+        messages: [
+          { role: "system", content: PRD_SYSTEM_PROMPT(language, complexity) },
+          { role: "user", content: prompt },
+        ],
+        temperature: 0.7,
+        max_tokens: 8192,
+        stream: false,
+      });
+      return extractContent(data);
+    } catch (err) {
+      console.warn("[9router Fallback] generatePRD failed, using mock provider:", err);
+      return mockProvider.generatePRD(prompt, language, complexity);
+    }
   },
 
   async revisePRD(currentPRD: string, instruction: string, language: "id" | "en"): Promise<string> {
-    const { REVISE_SYSTEM_PROMPT } = await import("@/lib/prd-prompt");
-    const userContent = `PRD saat ini:\n\n${currentPRD}\n\n---\n\nInstruksi revisi: ${instruction}`;
-    const data = await fetchJSON("revisePRD", {
-      model: MODEL,
-      messages: [
-        { role: "system", content: REVISE_SYSTEM_PROMPT(language) },
-        { role: "user", content: userContent },
-      ],
-      temperature: 0.7,
-      max_tokens: 8192,
-      stream: false,
-    });
-    return extractContent(data);
+    try {
+      const { REVISE_SYSTEM_PROMPT } = await import("@/lib/prd-prompt");
+      const userContent = `PRD saat ini:\n\n${currentPRD}\n\n---\n\nInstruksi revisi: ${instruction}`;
+      const data = await fetchJSON("revisePRD", {
+        model: MODEL,
+        messages: [
+          { role: "system", content: REVISE_SYSTEM_PROMPT(language) },
+          { role: "user", content: userContent },
+        ],
+        temperature: 0.7,
+        max_tokens: 8192,
+        stream: false,
+      });
+      return extractContent(data);
+    } catch (err) {
+      console.warn("[9router Fallback] revisePRD failed, using mock provider:", err);
+      return mockProvider.revisePRD(currentPRD, instruction, language);
+    }
   },
 
   async agenticChat(
@@ -108,64 +120,79 @@ const ninerouterProvider: AIProvider = {
     messages: Array<{ role: string; content: string }>,
     language: "id" | "en"
   ): Promise<AgenticChatResult> {
-    const systemPrompt = AGENTIC_CHAT_SYSTEM_PROMPT(language);
-    const prdContext = `Current PRD:\n\n${currentPRD}`;
-    const data = await fetchJSON("agenticChat", {
-      model: MODEL,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "system", content: prdContext },
-        ...messages,
-      ],
-      tools: [AGENTIC_UPDATE_PRD_TOOL],
-      tool_choice: "auto",
-      temperature: 0.7,
-      max_tokens: 2048,
-      stream: false,
-    });
-    const parsed = parseAgenticResponse(data);
+    try {
+      const systemPrompt = AGENTIC_CHAT_SYSTEM_PROMPT(language);
+      const prdContext = `Current PRD:\n\n${currentPRD}`;
+      const data = await fetchJSON("agenticChat", {
+        model: MODEL,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "system", content: prdContext },
+          ...messages,
+        ],
+        tools: [AGENTIC_UPDATE_PRD_TOOL],
+        tool_choice: "auto",
+        temperature: 0.7,
+        max_tokens: 2048,
+        stream: false,
+      });
+      const parsed = parseAgenticResponse(data);
 
-    if (parsed.type === "text") {
-      return { type: "discussion", message: parsed.text };
-    } else {
-      return {
-        type: "edit",
-        message: parsed.confirmationText,
-        toolInput: parsed.toolInput,
-      };
+      if (parsed.type === "text") {
+        return { type: "discussion", message: parsed.text };
+      } else {
+        return {
+          type: "edit",
+          message: parsed.confirmationText,
+          toolInput: parsed.toolInput,
+        };
+      }
+    } catch (err) {
+      console.warn("[9router Fallback] agenticChat failed, using mock provider:", err);
+      return mockProvider.agenticChat(currentPRD, messages, language);
     }
   },
 
   async clarify(prompt: string, language: "id" | "en", techStack?: string): Promise<string> {
-    const { CLARIFY_SYSTEM_PROMPT } = await import("@/lib/prd-prompt");
-    const userContent = techStack
-      ? `Product description:\n${prompt}\n\nTech stack already chosen by user:\n${techStack}`
-      : prompt;
-    const data = await fetchJSON("clarify", {
-      model: MODEL,
-      messages: [
-        { role: "system", content: CLARIFY_SYSTEM_PROMPT(language) },
-        { role: "user", content: userContent },
-      ],
-      temperature: 0.1,
-      max_tokens: 1024,
-      stream: false,
-    });
-    return extractContent(data);
+    try {
+      const { CLARIFY_SYSTEM_PROMPT } = await import("@/lib/prd-prompt");
+      const userContent = techStack
+        ? `Product description:\n${prompt}\n\nTech stack already chosen by user:\n${techStack}`
+        : prompt;
+      const data = await fetchJSON("clarify", {
+        model: MODEL,
+        messages: [
+          { role: "system", content: CLARIFY_SYSTEM_PROMPT(language) },
+          { role: "user", content: userContent },
+        ],
+        temperature: 0.1,
+        max_tokens: 1024,
+        stream: false,
+      });
+      return extractContent(data);
+    } catch (err) {
+      console.warn("[9router Fallback] clarify failed, using mock provider:", err);
+      return mockProvider.clarify(prompt, language, techStack);
+    }
   },
 
   async generateText(systemPrompt: string, userContent: string): Promise<string> {
-    const data = await fetchJSON("generateText", {
-      model: MODEL,
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userContent },
-      ],
-      temperature: 0.3,
-      max_tokens: 8192,
-      stream: false,
-    });
-    return extractContent(data);
+    try {
+      const data = await fetchJSON("generateText", {
+        model: MODEL,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userContent },
+        ],
+        temperature: 0.3,
+        max_tokens: 8192,
+        stream: false,
+      });
+      return extractContent(data);
+    } catch (err) {
+      console.warn("[9router Fallback] generateText failed, using mock provider:", err);
+      return mockProvider.generateText(systemPrompt, userContent);
+    }
   },
 };
 

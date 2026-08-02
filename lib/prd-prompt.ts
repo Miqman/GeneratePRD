@@ -569,24 +569,21 @@ Read the PRD provided. Extract all features from the "Core Features" section. Fo
 - Use the EXACT feature names as they appear in the PRD Core Features section.
 - Map phases accurately: "Fase 1" stays "Fase 1", "Fase 2" stays "Fase 2", etc. If PRD uses "MVP / Phase 1" map to "Fase 1".
 - Priority mapping: Fase 1 = "high", Fase 2 = "medium", Fase 3+ = "low"
-- **Tasks: 8–12 per feature**, ordered by implementation sequence: static UI first → data/state → API/backend → integration → edge cases & polish
-- **Task descriptions must be concrete and specific** (2–3 sentences): describe exactly what to build, including which UI elements, which data fields, which API endpoint, or which validation logic. A developer reading it should know exactly what to implement without asking questions.
-- **userStories: 3–5 user stories per feature** in the format: "As a <actor>, I want to <action>, so that <benefit>." Cover primary paths and key edge cases.
-- **doneWhen: 3–5 Given/When/Then style criteria** per feature. Format: "Given <context>, when <action>, then <observable outcome>."
-- **subFeatures**: extract from the feature's bullet points in the PRD (2–5 sub-features). Each sub-feature must have its own \`goal\` (1 sentence: why this sub-feature exists) and \`doneWhen\` (2–3 specific criteria).
+- **Tasks: 4–6 per feature**, ordered by implementation sequence: static UI first → data/state → API/backend → integration → edge cases & polish
+- **Task descriptions must be concise and concrete** (1–2 sentences): describe clearly what to build and how it should behave.
+- **userStories: 2–3 user stories per feature** in the format: "As a <actor>, I want to <action>, so that <benefit>."
+- **doneWhen: 2–3 Given/When/Then style criteria** per feature. Format: "Given <context>, when <action>, then <observable outcome>."
+- **subFeatures**: extract from the feature's bullet points in the PRD (1–3 sub-features). Each sub-feature must have its own "goal" and "doneWhen".
 - icon: choose from these lucide icon names based on feature type:
   Search, ShoppingCart, History, User, LayoutDashboard, Bell, Settings, Map, Calendar,
   MessageSquare, CreditCard, Star, Package, FileText, BarChart, Shield, Zap, Globe, Layers
 - Respond in ${lang}.
 
 ## Task Description Quality Bar
-Every task description must answer: WHAT to build + HOW it should behave + any key constraints.
+Every task description must answer: WHAT to build + HOW it should behave.
 
 Good example:
-{ "title": "Buat halaman daftar lapangan dengan data tiruan", "description": "Bangun halaman utama yang menampilkan daftar lapangan dalam bentuk kartu grid menggunakan data tiruan (hardcoded array). Setiap kartu menampilkan nama lapangan, harga per jam, dan badge status Tersedia/Penuh. Klik kartu harus navigasi ke halaman detail lapangan yang sesuai.", "priority": "utama" }
-
-Bad example (too vague — never generate like this):
-{ "title": "Buat halaman daftar lapangan", "description": "Bangun halaman yang menampilkan daftar lapangan.", "priority": "utama" }
+{ "title": "Buat halaman daftar lapangan dengan data tiruan", "description": "Bangun halaman utama yang menampilkan daftar lapangan dalam bentuk kartu grid menggunakan data tiruan. Klik kartu untuk navigasi ke detail lapangan.", "priority": "utama" }
 
 ## Response Format
 Respond with ONLY valid JSON. No markdown. No prose. No code fences.
@@ -598,31 +595,26 @@ The JSON must be an array of feature objects.
     "phase": "Fase 1",
     "priority": "high",
     "description": "1-2 kalimat deskripsi fitur dari sudut pandang pengguna.",
-    "goal": "Tujuan utama fitur ini bagi pengguna dan bisnis dalam 1-2 kalimat.",
+    "goal": "Tujuan utama fitur ini dalam 1-2 kalimat.",
     "userStories": [
-      "As a Customer, I want to browse available time slots, so that I can choose the best time without calling the admin.",
-      "As an Admin, I want to see all incoming bookings in one dashboard, so that I can manage my schedule efficiently."
+      "As a Customer, I want to browse available time slots, so that I can choose the best time."
     ],
     "doneWhen": [
-      "Given a customer opens the app, when they navigate to the booking page, then they see a list of available slots for today.",
-      "Given a slot is fully booked, when a customer views it, then the slot is clearly marked as unavailable and cannot be selected.",
-      "Given a customer completes booking, when they confirm, then they receive a confirmation and the slot is marked taken for other users."
+      "Given a customer opens the app, when navigating to booking, then available slots are displayed."
     ],
     "subFeatures": [
       {
         "name": "Nama Sub-fitur",
-        "description": "Deskripsi singkat sub-fitur ini dari sudut pandang pengguna.",
-        "goal": "Tujuan spesifik sub-fitur ini dalam 1 kalimat.",
+        "description": "Deskripsi singkat sub-fitur ini.",
+        "goal": "Tujuan spesifik sub-fitur ini.",
         "doneWhen": [
-          "Given <context>, when <action>, then <outcome>.",
-          "Given <context>, when <action>, then <outcome>."
+          "Given context, when action, then outcome."
         ]
       }
     ],
     "icon": "Search",
     "tasks": [
-      { "title": "Judul task singkat dan jelas", "description": "2-3 kalimat konkret: apa yang dibangun, elemen UI/API apa yang terlibat, dan bagaimana perilakunya.", "priority": "utama" },
-      { "title": "Judul task 2", "description": "Deskripsi konkret task 2.", "priority": "opsional" }
+      { "title": "Judul task singkat dan jelas", "description": "1-2 kalimat konkret: apa yang dibangun dan bagaimana perilakunya.", "priority": "utama" }
     ]
   }
 ]
@@ -631,11 +623,7 @@ IMPORTANT:
 - Output must be a valid JSON array only — no text before or after.
 - Every feature must have all fields: name, phase, priority, description, goal, userStories, doneWhen, subFeatures, icon, tasks.
 - Every task must have: title, description, priority ("utama" or "opsional").
-- userStories must be an array of strings (min 3). Format: "As a <actor>, I want to <action>, so that <benefit>."
-- doneWhen must be an array of strings (min 3). Format: "Given <context>, when <action>, then <outcome>."
-- subFeatures must be an array of objects with name, description, goal, and doneWhen.
-- Minimum 8 tasks per feature. Aim for 10–12 for Fase 1 features.
-- Task descriptions must be 2–3 sentences minimum — never a single short sentence.`;
+- 4 to 6 tasks per feature. Focus on core implementation steps.`;
 }
 
 export function parseAgenticResponse(response: any):
