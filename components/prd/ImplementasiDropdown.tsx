@@ -126,7 +126,7 @@ export function ImplementasiDropdown({ sessionId, prdContent, title, language }:
       const taskRes = await fetch(`/api/prd/${sessionId}/tasks`);
       const tasks: PrdTask[] = taskRes.ok ? (await taskRes.json()).tasks : [];
       const apiBase = window.location.origin;
-      const agentKey = process.env.NEXT_PUBLIC_AGENT_API_KEY || "<YOUR_AGENT_API_KEY>";
+      const agentKey = process.env.NEXT_PUBLIC_AGENT_API_KEY || "dev-agent-key";
 
       const taskList = tasks
         .filter((t) => t.status === "belum_mulai" || t.status === "dikerjakan")

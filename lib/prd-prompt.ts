@@ -26,27 +26,29 @@ Target length: 1–2 pages maximum. Cut ruthlessly.
 `,
     medium: `
 ## Complexity: MEDIUM
-Required sections (in order): Overview, Requirements, Core Features, User Flow, Architecture, Database Schema, Tech Stack & Out of Scope
+Required sections (in order): Overview, Requirements, Core Features, User Flow, Architecture, Database Schema, Testing Decisions, Tech Stack & Out of Scope
 Sections to COMPLETELY OMIT unless user explicitly mentioned design: Design & Technical Constraints
-- Overview: 3–5 sentence prose paragraph — product context, pain solved, who benefits.
-- Requirements: 5–8 descriptive bold-label bullets. No codes. Covers functional + key non-functional needs.
-- Core Features: 2–3 phases. Each phase header: "Fase N: Name [Priority]". Each phase: 1-sentence goal + sub-features as bold bullets.
+- Overview: 3–5 sentence prose paragraph — problem statement, solution, who benefits.
+- Requirements: 5–8 descriptive bold-label bullets. Covers functional, security/RBAC, and error handling rules.
+- Core Features: 2–3 phases. Each phase header: "Fase N: Name [Priority]". Each sub-feature includes User Story (As an <actor>...) and Done When criteria (Given/When/Then).
 - User Flow: 2 flows (primary user + admin/secondary role). Numbered steps, **bold** for UI names.
 - Architecture: 1 prose sentence intro specific to this product, then a sequenceDiagram of the critical flow.
 - Database Schema: intro line, then each table as **bold header** (description) + indented field bullets, then erDiagram.
+- Testing Decisions: 2–3 bold bullets defining test seams (highest integration level) and expected test cases for AI agents.
 - Tech Stack & Out of Scope: bullet list for tech, then an Out of Scope list.
 Target length: 3–5 pages.
 `,
     complex: `
 ## Complexity: COMPLEX
-Required sections (in order): Overview, Requirements, Core Features, User Flow, Architecture, Database Schema, Tech Stack & Out of Scope
+Required sections (in order): Overview, Requirements, Core Features, User Flow, Architecture, Database Schema, Testing Decisions, Tech Stack & Out of Scope
 Include Design & Technical Constraints ONLY if user specified design preferences.
-- Overview: 4–6 sentence prose paragraph — multi-stakeholder context, market problem, product differentiation.
-- Requirements: 8+ descriptive bold-label bullets. Covers functional, non-functional, and business constraints.
-- Core Features: 3+ phases. Each phase: description + sub-features with bold names.
+- Overview: 4–6 sentence prose paragraph — multi-stakeholder context, problem statement, product differentiation.
+- Requirements: 8+ descriptive bold-label bullets. Covers functional, non-functional, security, and business constraints.
+- Core Features: 3+ phases. Each phase: description + sub-features with User Story and Done When criteria.
 - User Flow: 3–5 flows covering all major roles and edge cases.
 - Architecture: prose intro + sequenceDiagram showing all major system interactions.
 - Database Schema: intro + all tables as bold headers with full field bullets + erDiagram.
+- Testing Decisions: 3–5 bold bullets defining test seams, edge case verification, and behavior-driven test scenarios.
 - Tech Stack & Out of Scope: detailed bullet list + Out of Scope.
 Target length: 6–10 pages.
 `,
@@ -181,6 +183,14 @@ erDiagram
         string other_field
     }
 \`\`\`
+
+## Testing Decisions
+
+[ONLY for medium/complex. Write descriptive bold-label bullets defining the test seams (highest integration layer) and key behavior verification scenarios for AI agents/developers.]
+
+Example format — do not copy content, generate for actual product:
+*   **Test Seams (Batas Pengujian):** Pengujian dilakukan di tingkat API Integration Endpoint ('/api/v1/...') dan Service Handler, untuk menguji eksekusi end-to-end tanpa melakukan mock pada logika bisnis internal.
+*   **Pengujian Perilaku External:** Menguji respon sukses (HTTP 200/201), validasi input gagal (HTTP 400), otorisasi ditolak (HTTP 401/403), serta fallback error saat server/database timeout.
 
 ## Tech Stack & Out of Scope
 
