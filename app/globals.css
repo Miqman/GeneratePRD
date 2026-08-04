@@ -528,3 +528,21 @@
 @utility font-label-sm {
   font-family: var(--font-label-sm);
 }
+
+/* Print CSS styling for clean PDF export */
+@media print {
+  header, nav, aside, .no-print, [role="tablist"], button {
+    display: none !important;
+  }
+  body, main, div {
+    background: white !important;
+    color: black !important;
+    overflow: visible !important;
+    height: auto !important;
+    box-shadow: none !important;
+    border-color: #e5e7eb !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

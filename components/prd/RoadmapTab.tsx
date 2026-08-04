@@ -417,7 +417,7 @@ function RoadmapCanvas({
           className="flex items-center gap-2 px-3 py-1.5 text-xs text-text-secondary bg-surface-container border border-border-subtle rounded-lg hover:border-primary/30 hover:text-primary transition-all cursor-pointer disabled:opacity-50 shadow-md"
         >
           {generating ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}
-          {generating ? "Generating..." : "Generate ulang"}
+          {generating ? "Menyinkronkan..." : "Sync Roadmap & Tasks"}
         </button>
       </div>
     </div>

@@ -73,3 +73,39 @@ export async function DELETE(
     return NextResponse.json({ error: "Gagal menghapus sesi" }, { status: 500 });
   }
 }
+
+// PATCH /api/prd/[id] — update PRD version content
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+
+    if (!session?.user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const body = await request.json();
+    const { content, versionId } = body;
+
+    if (!content || typeof content !== "string") {
+      return NextResponse.json({ error: "Konten PRD tidak boleh kosong" }, { status: 400 });
+    }
+
+    if (versionId) {
+      await db
+        .update(prdVersions)
+        .set({ content })
+        .where(eq(prdVersions.id, versionId));
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("Update PRD content error:", error);
+    return NextResponse.json({ error: "Gagal menyunting PRD" }, { status: 500 });
+  }
+}

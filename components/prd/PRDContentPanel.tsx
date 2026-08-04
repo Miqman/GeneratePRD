@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useRef, useMemo } from "react";
+import { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Save, Loader2 } from "lucide-react";
 import { MermaidDiagram } from "./MermaidDiagram";
 
 interface PRDContentPanelProps {
@@ -12,6 +13,7 @@ interface PRDContentPanelProps {
   viewMode: "preview" | "code";
   onSectionVisible: (sectionId: string) => void;
   isRevising: boolean;
+  onSaveContent?: (newContent: string) => Promise<void>;
 }
 
 // Custom heading renderer that adds IDs for scroll tracking
@@ -58,11 +60,27 @@ export function PRDContentPanel({
   viewMode,
   onSectionVisible,
   isRevising,
+  onSaveContent,
 }: PRDContentPanelProps) {
-  // scrollRef: the native scrollable div — we attach onScroll directly here
   const scrollRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const lastActiveSectionRef = useRef<string>("");
+  const [editedContent, setEditedContent] = useState(content);
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    setEditedContent(content);
+  }, [content]);
+
+  const handleSave = async () => {
+    if (!onSaveContent || editedContent === content) return;
+    setIsSaving(true);
+    try {
+      await onSaveContent(editedContent);
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const handleScroll = useCallback(() => {
     const scroll = scrollRef.current;
@@ -193,15 +211,33 @@ export function PRDContentPanel({
               </ReactMarkdown>
             </div>
           ) : (
-            <div className="relative">
-              <div className="sticky top-0 right-0 flex justify-end mb-2">
-                <span className="text-xs text-muted-foreground/50 bg-card px-2 py-1 rounded border border-border/50">
-                  Markdown Source
+            <div className="relative flex flex-col gap-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-text-secondary bg-surface-container px-3 py-1 rounded-full border border-border-subtle font-mono">
+                  Live Markdown Editor
                 </span>
+                {onSaveContent && (
+                  <button
+                    onClick={handleSave}
+                    disabled={isSaving || editedContent === content}
+                    className="flex items-center gap-2 px-3.5 py-1.5 bg-primary text-on-primary font-medium text-xs rounded-lg hover:bg-primary-fixed transition-all cursor-pointer disabled:opacity-40"
+                  >
+                    {isSaving ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Save className="w-3.5 h-3.5" />
+                    )}
+                    <span>{isSaving ? "Menyimpan..." : "Simpan Perubahan"}</span>
+                  </button>
+                )}
               </div>
-              <pre className="text-xs leading-relaxed font-mono text-muted-foreground bg-card border border-border rounded-xl p-6 overflow-x-auto whitespace-pre-wrap break-words">
-                {content}
-              </pre>
+              <textarea
+                value={editedContent}
+                onChange={(e) => setEditedContent(e.target.value)}
+                rows={25}
+                placeholder="Ketik atau edit Markdown PRD di sini..."
+                className="w-full text-xs leading-relaxed font-mono text-text-primary bg-surface-container-high border border-border-subtle rounded-xl p-5 outline-none focus:border-primary/60 focus:ring-1 focus:ring-primary/20 resize-y min-h-[400px]"
+              />
             </div>
           )}
         </div>

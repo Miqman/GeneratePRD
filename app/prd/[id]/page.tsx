@@ -199,6 +199,25 @@ export default function PRDEditorPage({
     }
   };
 
+  const handleSaveContent = async (newContent: string) => {
+    if (!currentVersion) return;
+    try {
+      const res = await fetch(`/api/prd/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: newContent, versionId: currentVersion.id }),
+      });
+
+      if (!res.ok) throw new Error("Gagal menyimpan");
+
+      setCurrentVersion((prev) => prev ? { ...prev, content: newContent } : null);
+      toast.success("Perubahan PRD berhasil disimpan!");
+    } catch (err) {
+      console.error(err);
+      toast.error("Gagal menyimpan perubahan PRD");
+    }
+  };
+
   const TAB_CONFIG: { key: MainTab; label: string; icon: React.ElementType }[] = [
     { key: "prd", label: "PRD", icon: FileText },
     { key: "roadmap", label: "Roadmap", icon: Map },
@@ -364,6 +383,7 @@ export default function PRDEditorPage({
                 viewMode={viewMode}
                 onSectionVisible={setActiveSection}
                 isRevising={isStreaming}
+                onSaveContent={handleSaveContent}
               />
             </div>
 

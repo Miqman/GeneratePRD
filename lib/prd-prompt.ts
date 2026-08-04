@@ -104,24 +104,28 @@ Write real content — never output instruction text or bracket placeholders.
 
 ## Requirements
 
-[Write descriptive bold-label bullet points. No FR-xx codes. Each bullet answers: what must the system do, or what quality/constraint must be met.]
+[Write 6–10 descriptive bold-label bullet points. No FR-xx codes. Cover functional rules, security/RBAC boundaries, and edge case error handling policies.]
 
 Example format — do not copy content, only format:
-*   **Akses Real-time:** Pelanggan dapat melihat ketersediaan slot secara *real-time* tanpa harus bertanya kepada admin.
-*   **Dual-Role System:** Memiliki dua peran pengguna utama, yaitu **Customer** dan **Admin**, dengan akses berbeda.
-*   **Mobile-Friendly:** Tampilan harus responsif dan mudah digunakan di layar ponsel.
+*   **Autentikasi & Keamanan Sesi:** Pengguna wajib masuk melalui enkripsi **Email & Password** atau **OAuth 2.0 (Google)**. Token sesi dilindungi dengan cookie *httpOnly* dan *rate-limiting* maksimal 5 percobaan login per menit.
+*   **Penanganan Error & Fallback Data:** Apabila API eksternal mengalami *timeout* (>5 detik), sistem otomatis beralih ke mekanisme *retry* maksimal 3 kali sebelum menampilkan instruksi fallback yang mudah dipahami pengguna.
+*   **Dual-Role Access Control (RBAC):** Memiliki dua peran pengguna utama, yaitu **User/Customer** dan **Admin/Owner**, dengan sanitasi otorisasi di tingkat middleware API.
 
 ## Core Features
 
-Sesuai dengan peta jalan (roadmap) proyek, berikut adalah fitur-fitur yang akan dikembangkan secara bertahap:
+Sesuai dengan peta jalan (roadmap) proyek, berikut adalah fitur-fitur yang akan dikembangkan secara bertahap lengkap dengan *User Story* dan kriteria *Done When*:
 
-[Write each phase as shown below. Use real feature names from the product, not placeholder names.]
+[Write each phase as shown below. Use real feature names from the product, not placeholder names. Include User Story and Done When criteria for sub-features.]
 
 Example format — do not copy content, only format:
-### Fase 1: Feature Name Here [High]
+### Fase 1: Name of Phase [High]
 One sentence: what this phase enables for the user.
-*   **Sub-feature A:** One sentence — what it does and why it matters.
-*   **Sub-feature B:** One sentence — what it does and why it matters.
+*   **Sub-feature Name A:** Detailed description of what it does and how it behaves.
+    *   *User Story:* As a **[Actor]**, I want to **[Action]**, so that **[Benefit]**.
+    *   *Kriteria Selesai (Done When):* Given **[Context]**, when **[Action]**, then **[Observable Outcome]**.
+*   **Sub-feature Name B:** Detailed description of what it does and how it behaves.
+    *   *User Story:* As a **[Actor]**, I want to **[Action]**, so that **[Benefit]**.
+    *   *Kriteria Selesai (Done When):* Given **[Context]**, when **[Action]**, then **[Observable Outcome]**.
 
 ## User Flow
 

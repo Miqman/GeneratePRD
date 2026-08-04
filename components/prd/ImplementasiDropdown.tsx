@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, Download, Archive, Terminal, Check, Loader2 } from "lucide-react";
+import { ChevronDown, Download, Archive, Terminal, Check, Loader2, Printer } from "lucide-react";
 import type { PRDVersion, RoadmapFeature, PrdTask } from "@/lib/types";
 
 interface ImplementasiDropdownProps {
@@ -68,6 +68,34 @@ export function ImplementasiDropdown({ sessionId, prdContent, title, language }:
       if (taskRes.ok) {
         const { tasks } = await taskRes.json() as { tasks: PrdTask[] };
         zip.file("tasks.json", JSON.stringify(tasks, null, 2));
+
+        // Generate Tracer-Bullet Ticket files under tickets/
+        const ticketsFolder = zip.folder("tickets");
+        tasks.forEach((t: PrdTask, i: number) => {
+          const num = String(i + 1).padStart(2, "0");
+          const slug = t.title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
+          const blockerText = i > 0
+            ? `Ticket ${String(i).padStart(2, "0")}`
+            : "None — can start immediately";
+
+          const ticketContent = [
+            `# ${num} — ${t.title}`,
+            ``,
+            `**What to build:** ${t.description}`,
+            ``,
+            `**Feature:** ${t.featureName || "Core"} | **Priority:** ${t.priority}`,
+            ``,
+            `**Blocked by:** ${blockerText}`,
+            ``,
+            `**Status:** ready-for-agent`,
+            ``,
+            `## Acceptance Criteria`,
+            `- [ ] Build end-to-end implementation for ${t.title}`,
+            `- [ ] Verify behavior and edge cases pass tests`,
+          ].join("\n");
+
+          ticketsFolder?.file(`${num}-${slug}.md`, ticketContent);
+        });
       }
 
       const blob = await zip.generateAsync({ type: "blob" });
@@ -85,6 +113,11 @@ export function ImplementasiDropdown({ sessionId, prdContent, title, language }:
     } finally {
       setLoadingZip(false);
     }
+  };
+
+  const printPdf = () => {
+    setOpen(false);
+    setTimeout(() => window.print(), 100);
   };
 
   const copyAgentPrompt = async () => {
@@ -182,6 +215,20 @@ export function ImplementasiDropdown({ sessionId, prdContent, title, language }:
               <div className="text-left">
                 <p className="font-medium">Download PRD</p>
                 <p className="text-xs text-text-secondary">Unduh .md file</p>
+              </div>
+            </button>
+
+            {/* Print / Export PDF */}
+            <button
+              onClick={printPdf}
+              className="w-full flex items-center gap-3 px-4 py-3 text-sm text-text-primary hover:bg-surface-container transition-colors cursor-pointer"
+            >
+              <div className="w-7 h-7 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                <Printer className="w-3.5 h-3.5 text-blue-400" />
+              </div>
+              <div className="text-left">
+                <p className="font-medium">Cetak / Export PDF</p>
+                <p className="text-xs text-text-secondary">Tampilan cetak dokumen</p>
               </div>
             </button>
 
