@@ -27,7 +27,7 @@ import Link from "next/link";
 import { useSession } from "@/lib/auth-client";
 
 type ViewMode = "preview" | "code";
-type MainTab = "prd" | "roadmap" | "task" | "chat";
+type MainTab = "prd" | "roadmap" | "task";
 
 export default function PRDEditorPage({
   params,
@@ -48,6 +48,7 @@ export default function PRDEditorPage({
   const [copied, setCopied] = useState(false);
   const [activeSection, setActiveSection] = useState("overview");
   const [mainTab, setMainTab] = useState<MainTab>("prd");
+  const [showRoadmapChat, setShowRoadmapChat] = useState(false);
   const previousPrdRef = useRef<PRDVersion | null>(null);
   const conversationHistoryRef = useRef<Array<{ role: string; content: string }>>([]);
 
@@ -202,7 +203,6 @@ export default function PRDEditorPage({
     { key: "prd", label: "PRD", icon: FileText },
     { key: "roadmap", label: "Roadmap", icon: Map },
     { key: "task", label: "Task", icon: ListTodo },
-    { key: "chat", label: "Chat", icon: MessageSquare },
   ];
 
   if (isLoading) {
@@ -286,12 +286,27 @@ export default function PRDEditorPage({
             {label}
           </button>
         ))}
+
+        {/* Toggle chat button — only visible on roadmap tab */}
+        {mainTab === "roadmap" && (
+          <button
+            onClick={() => setShowRoadmapChat((v) => !v)}
+            className={`ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
+              showRoadmapChat
+                ? "bg-primary/10 text-primary border border-primary/30"
+                : "text-text-secondary hover:text-on-surface hover:bg-surface-container"
+            }`}
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            {showRoadmapChat ? "Tutup Chat" : "Diskusi"}
+          </button>
+        )}
       </div>
 
       {/* ─── Tab Content ─── */}
       <div className="flex-1 flex overflow-hidden min-h-0">
 
-        {/* PRD Tab */}
+        {/* PRD Tab — Structure + Content + Chat sidebar (right) */}
         {mainTab === "prd" && (
           <>
             {/* Structure Panel */}
@@ -355,28 +370,37 @@ export default function PRDEditorPage({
                 isRevising={isStreaming}
               />
             </div>
-          </>
-        )}
 
-        {/* Roadmap Tab */}
-        {mainTab === "roadmap" && (
-          <RoadmapTab sessionId={id} />
-        )}
-
-        {/* Task Tab */}
-        {mainTab === "task" && (
-          <TaskBoard sessionId={id} />
-        )}
-
-        {/* Chat Tab */}
-        {mainTab === "chat" && (
-          <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+            {/* Chat Sidebar — right */}
             <PRDChatPanel
               messages={chatMessages}
               onChat={handleChat}
               isStreaming={isStreaming}
+              side="right"
             />
+          </>
+        )}
+
+        {/* Roadmap Tab — chat overlays canvas without pushing it */}
+        {mainTab === "roadmap" && (
+          <div className="flex-1 relative overflow-hidden flex w-full h-full">
+            <RoadmapTab sessionId={id} roadmapStatus={session.roadmapStatus ?? null} />
+            {showRoadmapChat && (
+              <div className="absolute left-0 top-0 h-full z-20 shadow-xl shadow-black/20 animate-fade-in-up">
+                <PRDChatPanel
+                  messages={chatMessages}
+                  onChat={handleChat}
+                  isStreaming={isStreaming}
+                  side="left"
+                />
+              </div>
+            )}
           </div>
+        )}
+
+        {/* Task Tab — no chat */}
+        {mainTab === "task" && (
+          <TaskBoard sessionId={id} />
         )}
       </div>
     </div>

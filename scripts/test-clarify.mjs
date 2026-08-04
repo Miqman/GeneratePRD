@@ -1,4 +1,4 @@
-import { getAIProvider } from "../lib/ai/provider.js";
+import { getAIProvider } from "../lib/ai/provider";
 import * as dotenv from "dotenv";
 import { expand } from "dotenv-expand";
 
@@ -12,13 +12,14 @@ async function testPrompt(prompt) {
     console.log("Raw output:");
     console.log(result);
     // Try parsing
-    const cleaned = result
-      .trim()
-      .replace(/^```(?:json)?\s*/i, "")
-      .replace(/\s*```$/i, "")
-      .trim();
+    const startIdx = result.indexOf("{");
+    const endIdx = result.lastIndexOf("}");
+    const cleaned = (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx)
+      ? result.slice(startIdx, endIdx + 1)
+      : result.trim();
     const parsed = JSON.parse(cleaned);
     console.log("Parsed successfully!");
+    console.log(JSON.stringify(parsed, null, 2));
   } catch (err) {
     console.error("Test failed for prompt:", prompt, err);
   }

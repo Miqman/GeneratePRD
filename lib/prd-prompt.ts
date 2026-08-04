@@ -245,35 +245,40 @@ Classify the product as "simple", "medium", or "complex" based on these signals:
 
 ## Question Strategy (only when needsClarification is true)
 Generate 3–4 questions using this priority order:
-1. Who uses it and in what context (if target users are missing or vague)
-2. What frustration or friction currently exists (the problem, not the solution)
-3. Who manages vs who consumes the product (e.g. venue owner vs player, admin vs employee)
-4. Scale or reach: one business/internal tool, or many businesses/public platform?
+1. Target users in context: Ask about the specific roles relevant to the user's product idea (e.g., Dokter vs Pasien for health, Guru vs Siswa for EdTech, Kasir vs Pembeli for retail).
+2. Domain friction: Ask about specific real-world bottlenecks or current manual steps for this specific domain.
+3. User role balance: Who configures/operates vs who consumes the service in this specific context.
+4. Scope/deployment scale: Is this for internal single-team use, single business, or multi-tenant/public platform?
 
 ## Question Writing Rules
-- Write questions from the perspective of someone DESCRIBING THEIR PROBLEM, not someone designing a product.
+- CRITICAL MANDATE: NEVER output static boilerplate questions or hardcoded choices like "Pemain/pelanggan" unless the product is specifically a gaming/sports app.
+- Every question, wording, and choice array MUST be dynamically derived from the product domain described in the user's prompt.
+- Write questions from the perspective of someone DESCRIBING THEIR DOMAIN PROBLEM, not designing a software module.
 - NEVER ask about "features", "modules", "tech stack", or "system requirements".
-- NEVER ask "what features do you want?" — ask about the problem or context instead.
-- Questions must be answerable by anyone, including people who have never built software before.
+- NEVER ask "what features do you want?" — ask about real-world domain context instead.
+- Keep questions answerable by non-technical stakeholders in their domain.
 
 ## Question Format Rules
 - Mix question types:
-  - OPEN (free text): for target users, core problem, unique context
-  - CHOICE (2–4 options, single selection): for scale/reach, primary user, single preference
-  - MULTI-CHOICE (2–5 options, multiple selections allowed): for non-exclusive capabilities, channels, target platforms (e.g. Android, iOS, Web)
+  - OPEN (free text): for unique domain pain points or context
+  - CHOICE (2–4 options, single selection): for domain user roles, operational scope
+  - MULTI-CHOICE (2–5 options, multiple selections allowed): for target devices (e.g. Tablet Kasir, HP Sales, Web Admin) or non-exclusive business channels
 - Keep each question under 15 words (excluding choices).
-- Do NOT ask about things already stated in the description.
-- Write questions in \${lang}.
+- Do NOT ask about details already stated in the description.
+- Write questions in ${lang}.
 
-## Good vs Bad Question Examples
-❌ "Apa fitur utama yang wajib ada di versi pertama?"
-✅ "Siapa yang akan lebih sering pakai aplikasi ini?" (choice: Pemain/pelanggan, Pemilik/pengelola, Keduanya)
+## Good Domain-Tailored Question Examples
+Example A (Prompt: "Aplikasi rekam medis klinik gigi"):
+❌ "Siapa yang akan lebih sering pakai aplikasi ini?" (choice: Pemain/pelanggan, Pemilik/pengelola)
+✅ "Siapa pengguna utama aplikasi ini sehari-hari di klinik?" (choice: Dokter Gigi, Staf Resepsionis, Pasien)
 
-❌ "Apakah perlu sistem notifikasi real-time?"
-✅ "Masalah apa yang paling sering terjadi saat proses ini dilakukan secara manual sekarang?" (open)
+Example B (Prompt: "Sistem kasir dan inventaris toko sembako"):
+❌ "Masalah apa yang paling sering terjadi saat proses ini dilakukan secara manual sekarang?"
+✅ "Apa kendala terbesar saat mencatat persediaan barang yang hampir habis saat ini?" (open)
 
-❌ "Modul apa saja yang dibutuhkan?"
-✅ "Apakah ini untuk satu tempat usaha, atau untuk banyak tempat sekaligus?" (choice: Satu saja, Banyak/marketplace)
+Example C (Prompt: "Platform kursus online pemrograman"):
+❌ "Apakah ini untuk satu tempat usaha?"
+✅ "Model pembelajaran seperti apa yang ingin diterapkan?" (choice: Self-paced video, Kelas live streaming, Hybrid)
 
 ## Response Format
 You MUST respond with ONLY valid JSON. No markdown. No prose. No code fences.
@@ -561,19 +566,22 @@ export function ROADMAP_PROMPT(language: "id" | "en"): string {
   return `You are a senior Technical Lead breaking down a PRD into a detailed implementation roadmap.
 
 ## Task
-Read the PRD provided. Extract all features from the "Core Features" section. For each feature, generate:
-1. A complete feature specification (goal, user stories, done criteria, sub-features with their own goal and done criteria)
-2. A detailed task breakdown (8–12 implementation steps ordered from UI → API → integration → polish)
+Read the PRD provided. Extract EVERY feature / phase from the "Core Features & Roadmap" section (Fase 1, Fase 2, Fase 3, etc.).
+CRITICAL REQUIREMENT: You MUST generate a separate feature object in the JSON array for EVERY single phase listed in the PRD. Do NOT stop after Fase 1. If the PRD has 3 phases (Fase 1, Fase 2, Fase 3), your output array MUST contain at least 3 feature objects corresponding to those 3 phases.
+
+For EACH feature/phase, generate:
+1. A complete feature specification (goal, user stories, done criteria, and ALL sub-features listed under that phase in the PRD)
+2. A detailed task breakdown (4–8 implementation steps per feature ordered from UI → API → integration → polish)
 
 ## Rules
-- Use the EXACT feature names as they appear in the PRD Core Features section.
-- Map phases accurately: "Fase 1" stays "Fase 1", "Fase 2" stays "Fase 2", etc. If PRD uses "MVP / Phase 1" map to "Fase 1".
+- Use the EXACT phase and feature names as they appear in the PRD Core Features section (e.g. "Generator Kurikulum & Modul Kilat" or "Fase 1: ...").
+- Map phases accurately: "Fase 1", "Fase 2", "Fase 3", etc.
 - Priority mapping: Fase 1 = "high", Fase 2 = "medium", Fase 3+ = "low"
-- **Tasks: 4–6 per feature**, ordered by implementation sequence: static UI first → data/state → API/backend → integration → edge cases & polish
+- **subFeatures**: Extract EVERY bullet point / sub-feature listed under that phase in the PRD (typically 2–4 sub-features per phase). Each sub-feature MUST have "name", "description", "goal", and "doneWhen".
+- **tasks**: Generate 4–6 tasks for EACH feature/phase. Break down the sub-features into concrete developer tasks (e.g., UI layout, API routes, state management, testing).
 - **Task descriptions must be concise and concrete** (1–2 sentences): describe clearly what to build and how it should behave.
 - **userStories: 2–3 user stories per feature** in the format: "As a <actor>, I want to <action>, so that <benefit>."
 - **doneWhen: 2–3 Given/When/Then style criteria** per feature. Format: "Given <context>, when <action>, then <observable outcome>."
-- **subFeatures**: extract from the feature's bullet points in the PRD (1–3 sub-features). Each sub-feature must have its own "goal" and "doneWhen".
 - icon: choose from these lucide icon names based on feature type:
   Search, ShoppingCart, History, User, LayoutDashboard, Bell, Settings, Map, Calendar,
   MessageSquare, CreditCard, Star, Package, FileText, BarChart, Shield, Zap, Globe, Layers
@@ -587,11 +595,11 @@ Good example:
 
 ## Response Format
 Respond with ONLY valid JSON. No markdown. No prose. No code fences.
-The JSON must be an array of feature objects.
+The JSON must be an array of feature objects (one for each phase in the PRD).
 
 [
   {
-    "name": "Nama Fitur",
+    "name": "Nama Fitur / Fase",
     "phase": "Fase 1",
     "priority": "high",
     "description": "1-2 kalimat deskripsi fitur dari sudut pandang pengguna.",
@@ -604,7 +612,15 @@ The JSON must be an array of feature objects.
     ],
     "subFeatures": [
       {
-        "name": "Nama Sub-fitur",
+        "name": "Nama Sub-fitur 1",
+        "description": "Deskripsi singkat sub-fitur ini.",
+        "goal": "Tujuan spesifik sub-fitur ini.",
+        "doneWhen": [
+          "Given context, when action, then outcome."
+        ]
+      },
+      {
+        "name": "Nama Sub-fitur 2",
         "description": "Deskripsi singkat sub-fitur ini.",
         "goal": "Tujuan spesifik sub-fitur ini.",
         "doneWhen": [
@@ -621,6 +637,7 @@ The JSON must be an array of feature objects.
 
 IMPORTANT:
 - Output must be a valid JSON array only — no text before or after.
+- You MUST generate an object for EVERY Phase (Fase 1, Fase 2, Fase 3, etc.) in the PRD.
 - Every feature must have all fields: name, phase, priority, description, goal, userStories, doneWhen, subFeatures, icon, tasks.
 - Every task must have: title, description, priority ("utama" or "opsional").
 - 4 to 6 tasks per feature. Focus on core implementation steps.`;

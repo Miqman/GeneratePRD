@@ -2,11 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { prdSessions, prdVersions, prdFeatures, prdTasks } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
 import { getAIProvider } from "@/lib/ai/provider";
 import { ROADMAP_PROMPT } from "@/lib/prd-prompt";
+import { safeParseJSON } from "@/lib/json-repair";
 import { headers } from "next/headers";
 import { nanoid } from "nanoid";
 import type { TechStackEntry, RoadmapFeature } from "@/lib/types";
+
 
 // Allow up to 5 minutes — PRD generation with large token budgets can take a while
 export const maxDuration = 300;
@@ -117,14 +120,10 @@ async function generateRoadmapBackground(
       `PRD Content:\n\n${prdContent}`
     );
 
-    let featuresData: RoadmapFeature[];
-    try {
-      const cleaned = rawJson.replace(/^```json\n?/, "").replace(/\n?```$/, "").trim();
-      featuresData = JSON.parse(cleaned);
-      if (!Array.isArray(featuresData)) throw new Error("Expected array");
-    } catch (parseError) {
-      console.error("Roadmap background JSON parsing failed. Raw response was:", rawJson);
-      console.error("Parsing error details:", parseError);
+    const featuresData = safeParseJSON<RoadmapFeature[]>(rawJson);
+    if (!Array.isArray(featuresData) || featuresData.length === 0) {
+      console.error("Roadmap background: invalid JSON from AI. Snippet:", rawJson.slice(0, 300));
+      await db.update(prdSessions).set({ roadmapStatus: "failed" }).where(eq(prdSessions.id, sessionId));
       return;
     }
 
@@ -164,7 +163,10 @@ async function generateRoadmapBackground(
         });
       }
     }
+
+    await db.update(prdSessions).set({ roadmapStatus: "ready" }).where(eq(prdSessions.id, sessionId));
   } catch (err) {
     console.error("generateRoadmapBackground error:", err);
+    await db.update(prdSessions).set({ roadmapStatus: "failed" }).where(eq(prdSessions.id, sessionId)).catch(() => {});
   }
 }

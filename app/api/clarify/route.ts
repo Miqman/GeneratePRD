@@ -1,6 +1,34 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAIProvider } from "@/lib/ai/provider";
-import { CLARIFY_SYSTEM_PROMPT } from "@/lib/prd-prompt";
+
+// Dynamic clarification helper for domain-specific fallbacks
+
+function getFallbackQuestions(p: string, lang: string) {
+  const isId = lang === "id";
+  const trimmed = p.trim();
+  const shortPrompt = trimmed.length > 40 ? `"${trimmed.slice(0, 37)}..."` : trimmed ? `"${trimmed}"` : "ini";
+  return isId
+    ? [
+        {
+          text: `Siapa target pengguna utama yang akan berinteraksi langsung dengan sistem ${shortPrompt}?`,
+          type: "open",
+        },
+        {
+          text: "Apa kendala atau alur kerja manual utama yang ingin diselesaikan terlebih dahulu?",
+          type: "open",
+        },
+      ]
+    : [
+        {
+          text: `Who are the primary target users interacting directly with ${shortPrompt}?`,
+          type: "open",
+        },
+        {
+          text: "What key friction or manual workflow are you trying to resolve first?",
+          type: "open",
+        },
+      ];
+}
 
 export async function POST(request: NextRequest) {
   try {
@@ -46,15 +74,10 @@ export async function POST(request: NextRequest) {
       }
     } catch {
       console.warn("Clarify: invalid JSON from model:", cleaned);
-      // Fail SAFE: kalau model gagal, lebih baik tanya ke user
-      // daripada generate PRD yang potentially vague
       parsed = {
         needsClarification: true,
         complexity: "medium",
-        questions: [
-          { text: "Siapa yang akan lebih sering pakai aplikasi ini?", type: "choice", choices: ["Pemain/pelanggan", "Pemilik/pengelola", "Keduanya"] },
-          { text: "Masalah apa yang paling sering terjadi saat proses ini dilakukan secara manual sekarang?", type: "open" },
-        ],
+        questions: getFallbackQuestions(prompt, language),
       };
     }
 
@@ -64,10 +87,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       needsClarification: true,
       complexity: "medium",
-      questions: [
-        { text: "Siapa yang akan lebih sering pakai aplikasi ini?", type: "choice", choices: ["Pemain/pelanggan", "Pemilik/pengelola", "Keduanya"] },
-        { text: "Masalah apa yang paling sering terjadi saat proses ini dilakukan secara manual sekarang?", type: "open" },
-      ],
+      questions: getFallbackQuestions("", "id"),
     });
   }
 }

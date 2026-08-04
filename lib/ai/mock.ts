@@ -397,21 +397,36 @@ const mockProvider: AIProvider = {
   async clarify(prompt: string, language: "id" | "en", _techStack?: string): Promise<string> {
     await new Promise((resolve) => setTimeout(resolve, 400));
     const isId = language === "id";
+    const trimmed = prompt.trim();
     // Mock: treat prompts under 60 chars as vague
-    if (prompt.trim().length < 60) {
+    if (trimmed.length < 60) {
+      const pLower = trimmed.toLowerCase();
+
+      // Simple domain detector for realistic mock choices
+      let userChoices = isId ? ["Pengguna Umum", "Staf Admin", "Pengelola Ops"] : ["General User", "Admin Staff", "Ops Manager"];
+      if (pLower.includes("kasir") || pLower.includes("toko") || pLower.includes("pos")) {
+        userChoices = isId ? ["Kasir / Staf Toko", "Pemilik Toko", "Pembeli"] : ["Cashier / Staff", "Store Owner", "Customer"];
+      } else if (pLower.includes("medis") || pLower.includes("klinik") || pLower.includes("dokter") || pLower.includes("pasien")) {
+        userChoices = isId ? ["Dokter / Nakes", "Staf Resepsionis", "Pasien"] : ["Doctor / Clinician", "Receptionist", "Patient"];
+      } else if (pLower.includes("sekolah") || pLower.includes("kursus") || pLower.includes("belajar") || pLower.includes("edtech")) {
+        userChoices = isId ? ["Siswa / Peserta", "Guru / Pengajar", "Orang Tua"] : ["Student", "Teacher", "Parent"];
+      }
+
+      const topic = trimmed.length > 35 ? `"${trimmed.slice(0, 32)}..."` : `"${trimmed}"`;
+
       return JSON.stringify({
         needsClarification: true,
         complexity: "medium",
         questions: isId
           ? [
-              { text: "Siapa yang akan lebih sering pakai aplikasi ini?", type: "open" },
-              { text: "Masalah apa yang paling sering terjadi saat proses ini dilakukan secara manual?", type: "open" },
-              { text: "Apakah ini untuk satu tempat usaha atau banyak?", type: "choice", choices: ["Satu saja", "Banyak/marketplace"] },
+              { text: `Siapa yang akan menjadi pengguna utama untuk ${topic}?`, type: "choice", choices: userChoices },
+              { text: `Proses manual apa dalam ${topic} yang paling ingin diefisienkan?`, type: "open" },
+              { text: `Bagaimana cakupan operasional sistem ini nantinya?`, type: "choice", choices: ["Satu lokasi / internal", "Banyak cabang / publik"] },
             ]
           : [
-              { text: "Who will use this app most often?", type: "open" },
-              { text: "What problems happen most when doing this manually?", type: "open" },
-              { text: "Is this for one business or many?", type: "choice", choices: ["Single business", "Multi-tenant/marketplace"] },
+              { text: `Who is the primary user role for ${topic}?`, type: "choice", choices: userChoices },
+              { text: `What manual process in ${topic} needs the most efficiency?`, type: "open" },
+              { text: `What is the planned deployment scope?`, type: "choice", choices: ["Single location / internal", "Multi-tenant / public"] },
             ],
       });
     }
@@ -430,41 +445,100 @@ const mockProvider: AIProvider = {
           goal: "Memberikan nilai utama bagi pengguna pada rilis MVP.",
           userStories: [
             "As a User, I want to access the core features, so that I can complete my task.",
-            "As an Admin, I want to manage system settings, so that the app runs smoothly.",
-            "As a User, I want to receive status updates, so that I know my request is processed."
+            "As an Admin, I want to manage system settings, so that the app runs smoothly."
           ],
           doneWhen: [
-            "Given user opens the app, when performing main action, then system responds immediately.",
-            "Given valid input, when user submits data, then data is saved correctly.",
-            "Given system error, when user submits invalid input, then appropriate error message is shown."
+            "Given user opens the app, when performing main action, then system responds immediately."
           ],
           subFeatures: [
             {
-              name: "Dashboard & Navigation",
+              name: "Dashboard Utama",
               description: "Tampilan utama dan alur navigasi aplikasi.",
               goal: "Memudahkan pengguna mengakses fitur utama.",
-              doneWhen: [
-                "Given user logs in, when navigating pages, then layout updates smoothly."
-              ]
+              doneWhen: ["Given user logs in, when navigating pages, then layout updates smoothly."]
+            },
+            {
+              name: "Form Input & Data Entry",
+              description: "Input data utama dengan validasi otomatis.",
+              goal: "Memastikan data pengguna tersimpan secara akurat.",
+              doneWhen: ["Given user inputs valid data, when submitted, then entry is saved."]
+            },
+            {
+              name: "Ringkasan Statis & Export",
+              description: "Tampilan ringkasan data dan fitur ekspor.",
+              goal: "Memungkinkan pengguna mengunduh atau menyalin data.",
+              doneWhen: ["Given user clicks export, then file is generated."]
             }
           ],
-          icon: "Layers",
+          icon: "Search",
           tasks: [
+            { title: "Buat halaman dashboard utama", description: "Bangun komponen UI responsive untuk dashboard dan menu.", priority: "utama" },
+            { title: "Implementasi form input data", description: "Buat form input dengan validasi state.", priority: "utama" },
+            { title: "Setup API endpoint utama", description: "Implementasikan handler API untuk menyimpan data ke database.", priority: "utama" }
+          ]
+        },
+        {
+          name: "Evaluasi & Asisten AI",
+          phase: "Fase 2",
+          priority: "medium",
+          description: "Fitur kecerdasan buatan untuk analisis dan asisten otomatis.",
+          goal: "Meningkatkan kualitas hasil dengan rekomendasi kontekstual.",
+          userStories: [
+            "As a User, I want to get AI feedback, so that I can improve my workflow."
+          ],
+          doneWhen: [
+            "Given user requests AI feedback, then accurate analysis is returned."
+          ],
+          subFeatures: [
             {
-              title: "Inisialisasi komponen UI utama",
-              description: "Buat halaman dashboard dan navigasi utama dengan komponen UI responsive.",
-              priority: "utama"
+              name: "AI Recommendation Engine",
+              description: "Rekomendasi otomatis berbasis konteks.",
+              goal: "Memberikan saran tindak lanjut secara real-time.",
+              doneWhen: ["Given input context, when requested, then top 3 recommendations are generated."]
             },
             {
-              title: "Setup API route dan handler data",
-              description: "Implementasikan API endpoint untuk menangani permintaan CRUD data utama.",
-              priority: "utama"
-            },
-            {
-              title: "Integrasi state management dan form validation",
-              description: "Tambahkan validasi input form dan kelola state lokal sebelum pengiriman data.",
-              priority: "utama"
+              name: "Progress & Metrics Visualizer",
+              description: "Grafik dan visualisasi kemajuan.",
+              goal: "Melacak statistik penggunaan dan hasil secara visual.",
+              doneWhen: ["Given user opens metrics tab, then charts display real-time data."]
             }
+          ],
+          icon: "Zap",
+          tasks: [
+            { title: "Integrasi API AI Evaluasi", description: "Hubungkan backend ke layanan AI provider untuk rekomendasi.", priority: "utama" },
+            { title: "Buat UI Grafik & Metrics", description: "Tampilkan komponen visualisasi data menggunakan statistik.", priority: "utama" }
+          ]
+        },
+        {
+          name: "Kolaborasi & Pengaturan Tim",
+          phase: "Fase 3",
+          priority: "low",
+          description: "Pengelolaan anggota tim, ruang kerja bersama, dan otorisasi.",
+          goal: "Memungkinkan beberapa pengguna bekerja bersama secara efisien.",
+          userStories: [
+            "As a Team Owner, I want to invite members, so that we can collaborate."
+          ],
+          doneWhen: [
+            "Given team owner sends invite, when member accepts, then member is added to workspace."
+          ],
+          subFeatures: [
+            {
+              name: "Team Workspace & Roles",
+              description: "Manajemen anggota tim dan perannya.",
+              goal: "Membatasi hak akses pengguna sesuai peran.",
+              doneWhen: ["Given admin assigns role, then user permissions are enforced."]
+            },
+            {
+              name: "Activity Log & History",
+              description: "Catatan riwayat aktivitas tim.",
+              goal: "Audit perubahan yang dilakukan oleh anggota tim.",
+              doneWhen: ["Given member edits document, then action is logged in history."]
+            }
+          ],
+          icon: "User",
+          tasks: [
+            { title: "Setup manajemen peran & otorisasi tim", description: "Tambahkan middleware otorisasi berbasis peran.", priority: "utama" },
+            { title: "Tampilan riwayat aktivitas", description: "Buat halaman log audit aktivitas tim.", priority: "opsional" }
           ]
         }
       ]);

@@ -10,6 +10,7 @@ export interface PRDSession {
   language: "id" | "en";
   techStack?: TechStackEntry[] | null;
   techStackMode?: "ai" | "self" | null;
+  roadmapStatus?: "pending" | "ready" | "failed" | null;
   createdAt: string;
   updatedAt: string;
   versions?: PRDVersion[];
