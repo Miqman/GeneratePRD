@@ -57,22 +57,25 @@ function FeaturePhaseNode({ data }: { data: { feature: RoadmapFeature; isSelecte
   const { feature, isSelected } = data;
   if (!feature) return null;
 
+
   const Icon = ICON_MAP[feature.icon] || Layers;
   const tasks = feature.tasks || [];
   const taskCount = tasks.length;
   const doneCount = tasks.filter((t: PrdTask) => t.status === "selesai").length;
   const phaseLabel = (feature.phase || "FASE 1").toUpperCase();
 
+  // console.log(feature, "<<<< feature.name");
+
+
   return (
     <div
-      className={`w-64 text-left p-4 rounded-2xl border bg-[#1b1d24] shadow-lg transition-all duration-200 relative ${
-        isSelected
-          ? "border-primary bg-primary/5 shadow-primary/10"
-          : "border-border-subtle/60 hover:border-primary/40"
-      }`}
+      className={`w-64 text-left p-4 rounded-2xl border bg-[#1b1d24] shadow-lg transition-all duration-200 relative ${isSelected
+        ? "border-primary bg-primary/5 shadow-primary/10"
+        : "border-border-subtle/60 hover:border-primary/40"
+        }`}
     >
       <Handle type="target" position={Position.Left} className="!bg-primary/60 !w-2.5 !h-2.5 !border-surface-container" />
-      
+
       {/* Top row: Icon + Feature Name & Phase Badge */}
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 min-w-0">
@@ -112,7 +115,7 @@ function SubFeatureCardNode({ data }: { data: { feature: RoadmapFeature } }) {
   return (
     <div className="w-64 text-left p-4 rounded-2xl border border-border-subtle/60 bg-[#1b1d24] shadow-lg relative">
       <Handle type="target" position={Position.Left} className="!bg-primary/60 !w-2.5 !h-2.5 !border-surface-container" />
-      
+
       {/* Card Header */}
       <div className="text-[10px] font-bold font-mono tracking-wider text-text-secondary uppercase flex items-center gap-1.5 mb-3">
         <Layers className="w-3.5 h-3.5 text-text-secondary" />
@@ -161,7 +164,7 @@ function TasksCardNode({ data }: { data: { feature: RoadmapFeature } }) {
   return (
     <div className="w-72 text-left p-4 rounded-2xl border border-border-subtle/60 bg-[#1b1d24] shadow-lg relative">
       <Handle type="target" position={Position.Left} className="!bg-primary/60 !w-2.5 !h-2.5 !border-surface-container" />
-      
+
       {/* Card Header */}
       <div className="flex items-center justify-between text-[10px] font-bold font-mono tracking-wider text-text-secondary uppercase mb-3">
         <div className="flex items-center gap-1.5 text-primary">
@@ -354,6 +357,30 @@ function RoadmapCanvas({
 
   return (
     <div className="flex-1 flex overflow-hidden relative">
+      <style>{`
+        .react-flow__controls {
+          border-radius: 12px;
+          overflow: hidden;
+          border: 1px solid var(--color-border-subtle) !important;
+          box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4) !important;
+        }
+        .react-flow__controls-button {
+          background: var(--color-surface-container) !important;
+          border-bottom: 1px solid var(--color-border-subtle) !important;
+          color: var(--color-text-secondary) !important;
+          fill: currentColor !important;
+        }
+        .react-flow__controls-button:last-child {
+          border-bottom: none !important;
+        }
+        .react-flow__controls-button:hover {
+          background: var(--color-surface-container-high) !important;
+          color: var(--color-primary) !important;
+        }
+        .react-flow__controls-button svg {
+          fill: currentColor !important;
+        }
+      `}</style>
       <div className="flex-1 h-full">
         <ReactFlow
           nodes={nodes}
@@ -370,7 +397,7 @@ function RoadmapCanvas({
           className="bg-transparent"
         >
           <Background color="#334155" gap={20} size={1} style={{ opacity: 0.2 }} />
-          <Controls className="!bg-surface-container !border-border-subtle !text-on-surface" />
+          <Controls showInteractive={false} className="!border-0 !shadow-none" />
         </ReactFlow>
       </div>
 
@@ -419,6 +446,8 @@ export function RoadmapTab({ sessionId, roadmapStatus: initialStatus }: RoadmapT
       const res = await fetch(`/api/prd/${sessionId}/roadmap`);
       if (res.ok) {
         const data = await res.json();
+        // console.log(data, "<<< data features");
+
         const fetched: RoadmapFeature[] = data.features || [];
         setFeatures(fetched);
         if (fetched.length > 0) setStatus("ready");
@@ -437,6 +466,8 @@ export function RoadmapTab({ sessionId, roadmapStatus: initialStatus }: RoadmapT
       const res = await fetch(`/api/prd/${sessionId}/roadmap`, { method: "POST" });
       if (res.ok) {
         const data = await res.json();
+        // console.log(data, "<<< data features");
+
         setFeatures(data.features || []);
         setStatus("ready");
       } else {

@@ -152,9 +152,9 @@ export default function PRDEditorPage({
           setSession((prev) =>
             prev
               ? {
-                  ...prev,
-                  versions: [newVersion, ...(prev.versions || [])],
-                }
+                ...prev,
+                versions: [newVersion, ...(prev.versions || [])],
+              }
               : prev
           );
         }
@@ -276,11 +276,10 @@ export default function PRDEditorPage({
             key={key}
             id={`tab-${key}`}
             onClick={() => setMainTab(key)}
-            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all cursor-pointer -mb-px ${
-              mainTab === key
-                ? "border-primary text-primary"
-                : "border-transparent text-text-secondary hover:text-on-surface hover:border-border-subtle"
-            }`}
+            className={`flex items-center gap-2 px-4 py-3 text-sm font-medium border-b-2 transition-all cursor-pointer -mb-px ${mainTab === key
+              ? "border-primary text-primary"
+              : "border-transparent text-text-secondary hover:text-on-surface hover:border-border-subtle"
+              }`}
           >
             <Icon className="w-4 h-4" />
             {label}
@@ -291,11 +290,10 @@ export default function PRDEditorPage({
         {mainTab === "roadmap" && (
           <button
             onClick={() => setShowRoadmapChat((v) => !v)}
-            className={`ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${
-              showRoadmapChat
-                ? "bg-primary/10 text-primary border border-primary/30"
-                : "text-text-secondary hover:text-on-surface hover:bg-surface-container"
-            }`}
+            className={`ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-all cursor-pointer ${showRoadmapChat
+              ? "bg-primary/10 text-primary border border-primary/30"
+              : "text-text-secondary hover:text-on-surface hover:bg-surface-container"
+              }`}
           >
             <MessageSquare className="w-3.5 h-3.5" />
             {showRoadmapChat ? "Tutup Chat" : "Diskusi"}
@@ -325,22 +323,20 @@ export default function PRDEditorPage({
                 <div className="flex items-center gap-1">
                   <button
                     onClick={() => setViewMode("preview")}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                      viewMode === "preview"
-                        ? "bg-surface-container text-on-surface"
-                        : "text-text-secondary hover:text-on-surface"
-                    }`}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${viewMode === "preview"
+                      ? "bg-surface-container text-on-surface"
+                      : "text-text-secondary hover:text-on-surface"
+                      }`}
                   >
                     <Eye className="w-3.5 h-3.5" />
                     Preview
                   </button>
                   <button
                     onClick={() => setViewMode("code")}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
-                      viewMode === "code"
-                        ? "bg-surface-container text-on-surface"
-                        : "text-text-secondary hover:text-on-surface"
-                    }`}
+                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${viewMode === "code"
+                      ? "bg-surface-container text-on-surface"
+                      : "text-text-secondary hover:text-on-surface"
+                      }`}
                   >
                     <Code2 className="w-3.5 h-3.5" />
                     Markdown

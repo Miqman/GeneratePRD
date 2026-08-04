@@ -26,8 +26,7 @@ async function testPrompt(prompt) {
 }
 
 async function run() {
-  await testPrompt("Aplikasi resep makanan sehat");
-  await testPrompt("Sistem manajemen karyawan untuk kantor cabang");
+  await testPrompt("Software Otomasi Konten & Penjadwalan Toko Online (Social Commerce Tool). SaaS yang otomatis mengambil data produk dari katalog e-commerce pengguna, mengubahnya menjadi konten video pendek atau visual, lalu menjadwalkannya ke TikTok, Instagram, dan Shopee Video secara otomatis.");
 }
 
 run();

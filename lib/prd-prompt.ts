@@ -68,6 +68,21 @@ ${complexityInstructions[complexity]}
 - **Out of Scope**: bullet list of explicitly excluded items with 1-sentence reason each.
 - Use *italics* for technical terms (e.g. *real-time*, *SSR*, *idempotent*).
 
+## Clarification & User Answers Integration (CRITICAL)
+If the prompt includes "Informasi tambahan dari pengguna" (Clarification Answers), you MUST integrate them deeply into the PRD:
+- **User Roles & Personas (e.g. Agensi, UMKM, Brand, Multi-tenant)**: If answers mention Agensi or multi-user management, you MUST add explicit requirements, user flows, and database schema for "Role & Permission Management, Sub-account Workspaces, and Multi-tenant Access".
+- **Data Integrations & Ingestion (e.g. API otomatis, Upload CSV, Link/Scraper)**: If answers mention data sources, add explicit functional requirements for OAuth API authorization, file parsing, and data validation pipelines.
+- **Execution & Automation Mode (e.g. Auto-post via API, Scheduler Queue, Manual Download)**: If answers specify auto-posting or scheduling, add architecture sequenceDiagram steps for background job queues (e.g. BullMQ/Cloud Tasks), Webhooks, and Token Refresh mechanisms.
+- **Monetization & Credit System (e.g. Credit/Coin system, Monthly subscription)**: If answers specify credit/coin systems, add database schema tables for 'user_credits', 'credit_transactions', and functional requirements for usage metering middleware.
+- **Target Formats & Channels (e.g. TikTok 9:16 vertical video, Instagram 1:1, Shopee Video)**: Detail the exact technical media constraints, aspect ratios, and export specs in Core Features and Technical Requirements.
+
+## Mandatory Authentication & Onboarding Rule for SaaS / Web Apps
+For any product that is a Web Application, SaaS platform, Portal, Dashboard, Mobile App, or Multi-user System (basically anything requiring user accounts, except static Landing Pages):
+1. **Core Features Section**: You MUST include an explicit foundational phase/feature for **"Autentikasi & Manajemen Akun (Masuk & Daftar)"** in **Fase 1 (MVP)** or as a core phase.
+   - Sub-features MUST include: **Registrasi & Login (Email/OAuth)**, **Manajemen Sesi & Protected Routes**, and **Pengaturan Profil & Keamanan Akun**.
+2. **User Flow Section**: User flows for authenticated roles MUST include steps for **Buka halaman Masuk & Daftar (Login/Register)**.
+3. **Database Schema Section**: You MUST include foundational tables: 'users' (id, email, password_hash/oauth_provider, role, created_at) and 'sessions' / 'accounts'.
+
 ## Non-Negotiable Rules
 - Sections marked as OMIT must be completely absent — no heading, no content, no placeholder.
 - Do NOT copy any example from this prompt into the output. Examples below are reference only.
@@ -241,44 +256,41 @@ Classify the product as "simple", "medium", or "complex" based on these signals:
 
 ❌ VAGUE (needsClarification: true) — too short even if partially clear:
 "A project management tool for developers with kanban and time tracking."
-(Under 40 words — ask for more detail on target users and differentiator.)
 
 ## Question Strategy (only when needsClarification is true)
-Generate 3–4 questions using this priority order:
-1. Target users in context: Ask about the specific roles relevant to the user's product idea (e.g., Dokter vs Pasien for health, Guru vs Siswa for EdTech, Kasir vs Pembeli for retail).
-2. Domain friction: Ask about specific real-world bottlenecks or current manual steps for this specific domain.
-3. User role balance: Who configures/operates vs who consumes the service in this specific context.
-4. Scope/deployment scale: Is this for internal single-team use, single business, or multi-tenant/public platform?
+Generate 3–5 high-impact questions tailored specifically to the product domain:
+1. **Target User Persona & Scope**: Ask about the primary operational user/persona (e.g., Seller UMKM vs Brand Besar vs Agensi social commerce). (type: "choice")
+2. **Data Ingestion & Integrations (MUST BE multi-choice)**: Ask how data/products/inputs enter the system (e.g., Integrasi API Shopee/Tokopedia, Upload file CSV/Excel, Input URL/Link produk). MUST set \`type: "multi-choice"\` as products frequently support multiple ingestion channels.
+3. **Execution & Automation Mode**: Ask how the core workflow or output execution is handled (e.g., Auto-post langsung via API resmi, Masuk antrean scheduler/draf, Unduh manual). (type: "choice")
+4. **Target Channels & Output Formats (MUST BE multi-choice)**: Ask about destination platforms or content formats (e.g., TikTok Video 9:16, Instagram Reels, Shopee Video, Feed 1:1). MUST set \`type: "multi-choice"\`.
+5. **Monetization & Credit Limits**: Ask about usage metering or billing rules (e.g., Sistem kredit/koin per generasi, Langganan unlimited bulanan, Pay-per-use). (type: "choice")
 
 ## Question Writing Rules
-- CRITICAL MANDATE: NEVER output static boilerplate questions or hardcoded choices like "Pemain/pelanggan" unless the product is specifically a gaming/sports app.
+- CRITICAL MANDATE FOR INTEGRATIONS & PLATFORMS: Any question about integrations, data sources, target platforms, channels, or output formats MUST ALWAYS use \`type: "multi-choice"\` so the user can select multiple options simultaneously!
+- NEVER output static boilerplate questions or hardcoded choices like "Pemain/pelanggan" unless the product is specifically a gaming/sports app.
 - Every question, wording, and choice array MUST be dynamically derived from the product domain described in the user's prompt.
 - Write questions from the perspective of someone DESCRIBING THEIR DOMAIN PROBLEM, not designing a software module.
-- NEVER ask about "features", "modules", "tech stack", or "system requirements".
-- NEVER ask "what features do you want?" — ask about real-world domain context instead.
 - Keep questions answerable by non-technical stakeholders in their domain.
 
 ## Question Format Rules
 - Mix question types:
   - OPEN (free text): for unique domain pain points or context
-  - CHOICE (2–4 options, single selection): for domain user roles, operational scope
-  - MULTI-CHOICE (2–5 options, multiple selections allowed): for target devices (e.g. Tablet Kasir, HP Sales, Web Admin) or non-exclusive business channels
+  - CHOICE (2–4 options, single selection): for domain user roles, execution mode, monetization model
+  - MULTI-CHOICE (2–5 options, multiple selections allowed): for integrations, data sources, target platforms, channels, and output formats
 - Keep each question under 15 words (excluding choices).
 - Do NOT ask about details already stated in the description.
 - Write questions in ${lang}.
 
 ## Good Domain-Tailored Question Examples
-Example A (Prompt: "Aplikasi rekam medis klinik gigi"):
-❌ "Siapa yang akan lebih sering pakai aplikasi ini?" (choice: Pemain/pelanggan, Pemilik/pengelola)
+Example A (Prompt: "Social Commerce Tool Otomasi Konten"):
+✅ "Siapa pengguna utama yang mengelola konten ini?" (choice: Seller UMKM, Tim marketing brand besar, Agensi social commerce)
+✅ "Bagaimana data katalog produk dihubungkan ke sistem?" (multi-choice: Integrasi API otomatis, Unggah file Excel/CSV, Input link produk)
+✅ "Bagaimana sistem penjadwalan/eksekusi konten yang diinginkan?" (choice: Auto-post via API resmi, Masuk antrean draf scheduler, Unduh manual)
+✅ "Target platform & format konten apa saja yang ingin dihasilkan?" (multi-choice: TikTok Video 9:16, Instagram Reels, Shopee Video, IG Feed 1:1)
+
+Example B (Prompt: "Aplikasi rekam medis klinik gigi"):
 ✅ "Siapa pengguna utama aplikasi ini sehari-hari di klinik?" (choice: Dokter Gigi, Staf Resepsionis, Pasien)
-
-Example B (Prompt: "Sistem kasir dan inventaris toko sembako"):
-❌ "Masalah apa yang paling sering terjadi saat proses ini dilakukan secara manual sekarang?"
-✅ "Apa kendala terbesar saat mencatat persediaan barang yang hampir habis saat ini?" (open)
-
-Example C (Prompt: "Platform kursus online pemrograman"):
-❌ "Apakah ini untuk satu tempat usaha?"
-✅ "Model pembelajaran seperti apa yang ingin diterapkan?" (choice: Self-paced video, Kelas live streaming, Hybrid)
+✅ "Metode pendaftaran pasien apa saja yang didukung?" (multi-choice: Booking online via Web, Pendaftaran via WA Bot, On-site Kiosk)
 
 ## Response Format
 You MUST respond with ONLY valid JSON. No markdown. No prose. No code fences.
@@ -575,6 +587,7 @@ For EACH feature/phase, generate:
 
 ## Rules
 - Use the EXACT phase and feature names as they appear in the PRD Core Features section (e.g. "Generator Kurikulum & Modul Kilat" or "Fase 1: ...").
+- FOUNDATIONAL AUTH FEATURE: Ensure foundational features like "Autentikasi & Manajemen Akun (Masuk & Daftar)" are extracted and included with complete tasks (e.g. Buat UI halaman Login/Register, Implementasi API auth endpoint & session middleware, Setup tabel database users).
 - Map phases accurately: "Fase 1", "Fase 2", "Fase 3", etc.
 - Priority mapping: Fase 1 = "high", Fase 2 = "medium", Fase 3+ = "low"
 - **subFeatures**: Extract EVERY bullet point / sub-feature listed under that phase in the PRD (typically 2–4 sub-features per phase). Each sub-feature MUST have "name", "description", "goal", and "doneWhen".

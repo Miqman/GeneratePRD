@@ -409,29 +409,6 @@ export default function LandingPage() {
           </p>
         </div>
 
-        {/* ─── Step breadcrumb ─── */}
-        {flowStep !== "generating" && (
-          <div className="flex items-center gap-2 mb-6 text-xs text-text-secondary">
-            {flowStep !== "input" && (
-              <>
-                <button onClick={goBack} className="hover:text-primary transition-colors cursor-pointer flex items-center gap-1">
-                  ← Kembali
-                </button>
-                <span className="text-border-subtle">·</span>
-              </>
-            )}
-            <span className={flowStep === "input" ? "text-primary font-medium" : ""}>Prompt</span>
-            <ChevronRight className="w-3 h-3 opacity-40" />
-            <span className={flowStep === "techStack" || flowStep === "techStackForm" ? "text-primary font-medium" : ""}>
-              Tech Stack
-            </span>
-            <ChevronRight className="w-3 h-3 opacity-40" />
-            <span className={flowStep === "clarify" ? "text-primary font-medium" : ""}>Clarify</span>
-            <ChevronRight className="w-3 h-3 opacity-40" />
-            <span>Generate</span>
-          </div>
-        )}
-
         {/* ─── STEP 1: Input Prompt PRD ─── */}
         {flowStep === "input" && (
           <div className="w-full max-w-2xl animate-fade-in-up">
@@ -459,22 +436,6 @@ export default function LandingPage() {
                 className="w-full bg-transparent text-text-primary font-body-md text-body-md placeholder-text-secondary focus:ring-0 border-none resize-none p-0 outline-none leading-relaxed min-h-[120px]"
               />
 
-              {/* Feature Toggles */}
-              <div className="flex flex-wrap items-center gap-4 mt-3 pt-3 border-t border-border-subtle/40 text-xs text-text-secondary">
-                <label className="flex items-center gap-1.5 cursor-pointer hover:text-on-surface transition-colors">
-                  <input type="checkbox" defaultChecked readOnly className="rounded border-border-subtle text-primary bg-surface-container" />
-                  <span>PRD &amp; Tech Stack</span>
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:text-on-surface transition-colors">
-                  <input type="checkbox" defaultChecked readOnly className="rounded border-border-subtle text-primary bg-surface-container" />
-                  <span>DESIGN.md (UI Spec)</span>
-                </label>
-                <label className="flex items-center gap-1.5 cursor-pointer hover:text-on-surface transition-colors">
-                  <input type="checkbox" defaultChecked readOnly className="rounded border-border-subtle text-primary bg-surface-container" />
-                  <span>Auto Task Breakdown</span>
-                </label>
-              </div>
-
               <div className="flex items-center justify-between mt-4 pt-3 border-t border-border-subtle/50">
                 <Select value={language} onValueChange={(v) => setLanguage(v as "id" | "en")}>
                   <SelectTrigger
@@ -500,49 +461,13 @@ export default function LandingPage() {
                     disabled={prompt.trim().length < 10}
                     className="bg-primary text-on-primary px-4 py-2 rounded-lg hover:bg-primary-fixed transition-all duration-200 hover:shadow-[0_0_20px_rgba(94,237,137,0.25)] active:scale-95 flex items-center gap-2 font-medium text-xs cursor-pointer disabled:opacity-40"
                   >
-                    <span>Lanjut ke Tech Stack</span>
+                    <span>Buat PRD Sekarang</span>
                     <ArrowUp className="w-4 h-4 stroke-[2.5] rotate-90" />
                   </Button>
                 </div>
               </div>
             </div>
 
-            {/* AI Product-to-Agent Pipeline Diagram */}
-            <div className="w-full mt-10 p-6 rounded-2xl border border-border-subtle bg-surface-container-high/60 backdrop-blur shadow-sm">
-              <p className="text-xs font-semibold text-text-secondary uppercase tracking-wider text-center mb-6">
-                Alur Kerja Product-to-Agent Pipeline
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-center">
-                <div className="p-3.5 rounded-xl bg-surface-container border border-border-subtle/50 flex flex-col items-center">
-                  <div className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center font-bold text-xs mb-2">1</div>
-                  <p className="text-xs font-bold text-on-surface">Prompt Ide</p>
-                  <p className="text-[11px] text-text-secondary mt-1 leading-snug">Ketik konsep ide produkmu</p>
-                </div>
-                <div className="p-3.5 rounded-xl bg-surface-container border border-border-subtle/50 flex flex-col items-center">
-                  <div className="w-8 h-8 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center font-bold text-xs mb-2">2</div>
-                  <p className="text-xs font-bold text-on-surface">Auto PRD Specs</p>
-                  <p className="text-[11px] text-text-secondary mt-1 leading-snug">Rancang PRD &amp; Tech Stack</p>
-                </div>
-                <div className="p-3.5 rounded-xl bg-surface-container border border-border-subtle/50 flex flex-col items-center">
-                  <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center font-bold text-xs mb-2">3</div>
-                  <p className="text-xs font-bold text-on-surface">Task Breakdown</p>
-                  <p className="text-[11px] text-text-secondary mt-1 leading-snug">Dekomposisi ke Kanban tasks</p>
-                </div>
-                <div className="p-3.5 rounded-xl bg-surface-container border border-border-subtle/50 flex flex-col items-center">
-                  <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center font-bold text-xs mb-2">4</div>
-                  <p className="text-xs font-bold text-on-surface">AI Agent Sync</p>
-                  <p className="text-[11px] text-text-secondary mt-1 leading-snug">Live status update via API</p>
-                </div>
-              </div>
-
-              <div className="mt-6 pt-4 border-t border-border-subtle/40 flex flex-wrap items-center justify-center gap-2 text-[11px] text-text-secondary">
-                <span>Kompatibel dengan AI Coding Agents:</span>
-                <span className="px-2 py-0.5 rounded bg-surface-container border border-border-subtle text-on-surface font-mono">Cursor</span>
-                <span className="px-2 py-0.5 rounded bg-surface-container border border-border-subtle text-on-surface font-mono">Claude Code</span>
-                <span className="px-2 py-0.5 rounded bg-surface-container border border-border-subtle text-on-surface font-mono">Antigravity</span>
-                <span className="px-2 py-0.5 rounded bg-surface-container border border-border-subtle text-on-surface font-mono">AutoGPT</span>
-              </div>
-            </div>
           </div>
         )}
 
@@ -618,11 +543,10 @@ export default function LandingPage() {
                               setTechStackForm((prev) => ({ ...prev, [layer.key]: opt }));
                               setCustomInputs((prev) => ({ ...prev, [layer.key]: "" }));
                             }}
-                            className={`text-xs px-3.5 py-1.5 rounded-full border transition-all cursor-pointer flex items-center gap-1.5 ${
-                              isSelected
+                            className={`text-xs px-3.5 py-1.5 rounded-full border transition-all cursor-pointer flex items-center gap-1.5 ${isSelected
                                 ? "bg-primary text-on-primary border-primary font-medium shadow-[0_0_10px_rgba(94,237,137,0.2)]"
                                 : "bg-surface-container text-text-secondary border-border-subtle hover:border-primary/50"
-                            }`}
+                              }`}
                           >
                             {isSelected && <Check className="w-3 h-3" />}
                             {opt}
@@ -730,12 +654,19 @@ export default function LandingPage() {
                   <div key={i} className="flex flex-col gap-2.5">
                     <label
                       htmlFor={`clarify-q-${i}`}
-                      className="text-label-sm font-medium text-text-primary flex items-start gap-2 leading-relaxed"
+                      className="text-label-sm font-medium text-text-primary flex items-center justify-between gap-2 leading-relaxed"
                     >
-                      <span className="w-5 h-5 rounded-full bg-primary/15 text-primary text-xs flex items-center justify-center font-bold shrink-0 mt-0.5">
-                        {i + 1}
-                      </span>
-                      {qText}
+                      <div className="flex items-start gap-2">
+                        <span className="w-5 h-5 rounded-full bg-primary/15 text-primary text-xs flex items-center justify-center font-bold shrink-0 mt-0.5">
+                          {i + 1}
+                        </span>
+                        <span>{qText}</span>
+                      </div>
+                      {q.type === "multi-choice" && (
+                        <span className="text-[10px] text-primary/90 bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full font-normal shrink-0">
+                          Bisa pilih lebih dari satu
+                        </span>
+                      )}
                     </label>
 
                     {q.type === "choice" && q.choices && q.choices.length > 0 ? (
@@ -750,11 +681,10 @@ export default function LandingPage() {
                                   setOtherSelected((prev) => ({ ...prev, [i]: false }));
                                   setAnswers((prev) => ({ ...prev, [q.text]: choice }));
                                 }}
-                                className={`text-xs px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer ${
-                                  isSelected
+                                className={`text-xs px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer ${isSelected
                                     ? "bg-primary text-on-primary border-primary font-medium shadow-[0_0_10px_rgba(94,237,137,0.2)]"
                                     : "bg-surface-container text-text-secondary border-border-subtle hover:border-primary/50"
-                                }`}
+                                  }`}
                               >
                                 {choice}
                               </button>
@@ -766,11 +696,10 @@ export default function LandingPage() {
                               setOtherSelected((prev) => ({ ...prev, [i]: true }));
                               setAnswers((prev) => ({ ...prev, [q.text]: "" }));
                             }}
-                            className={`text-xs px-3.5 py-1.5 rounded-full border border-dashed transition-colors cursor-pointer ${
-                              otherSelected[i]
+                            className={`text-xs px-3.5 py-1.5 rounded-full border border-dashed transition-colors cursor-pointer ${otherSelected[i]
                                 ? "bg-primary text-on-primary border-primary font-medium shadow-[0_0_10px_rgba(94,237,137,0.2)]"
                                 : "bg-surface-container text-text-secondary border-border-subtle hover:border-primary/50"
-                            }`}
+                              }`}
                           >
                             + Lainnya
                           </button>
@@ -810,11 +739,10 @@ export default function LandingPage() {
                                     return { ...prev, [q.text]: items.join(", ") };
                                   });
                                 }}
-                                className={`text-xs px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer flex items-center gap-1 ${
-                                  isSelected
+                                className={`text-xs px-3.5 py-1.5 rounded-full border transition-colors cursor-pointer flex items-center gap-1 ${isSelected
                                     ? "bg-primary text-on-primary border-primary font-medium shadow-[0_0_10px_rgba(94,237,137,0.2)]"
                                     : "bg-surface-container text-text-secondary border-border-subtle hover:border-primary/50"
-                                }`}
+                                  }`}
                               >
                                 {isSelected && <Check className="w-3 h-3" />}
                                 {choice}
@@ -826,11 +754,10 @@ export default function LandingPage() {
                             onClick={() => {
                               setOtherSelected((prev) => ({ ...prev, [i]: !prev[i] }));
                             }}
-                            className={`text-xs px-3.5 py-1.5 rounded-full border border-dashed transition-colors cursor-pointer ${
-                              otherSelected[i]
+                            className={`text-xs px-3.5 py-1.5 rounded-full border border-dashed transition-colors cursor-pointer ${otherSelected[i]
                                 ? "bg-primary text-on-primary border-primary font-medium shadow-[0_0_10px_rgba(94,237,137,0.2)]"
                                 : "bg-surface-container text-text-secondary border-border-subtle hover:border-primary/50"
-                            }`}
+                              }`}
                           >
                             + Lainnya
                           </button>
