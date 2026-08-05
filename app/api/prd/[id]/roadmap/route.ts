@@ -124,6 +124,8 @@ export async function POST(
           description: t.description || "",
           status: "belum_mulai",
           priority: t.priority === "opsional" ? "opsional" : "utama",
+          blockedBy: t.blockedBy || null,
+          acceptanceCriteria: t.acceptanceCriteria || null,
           order: j,
         });
       }

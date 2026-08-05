@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // PRD System Prompts
 // ============================================================
 
@@ -589,87 +589,94 @@ IMPORTANT:
  */
 export function ROADMAP_PROMPT(language: "id" | "en"): string {
   const lang = language === "id" ? "Bahasa Indonesia" : "English";
-  return `You are a senior Technical Lead breaking down a PRD into a detailed implementation roadmap.
+  return `You are a senior Technical Lead breaking down a PRD into a detailed implementation roadmap using the tracer-bullet / vertical-slice method.
 
 ## Task
-Read the PRD provided. Extract EVERY feature / phase from the "Core Features & Roadmap" section (Fase 1, Fase 2, Fase 3, etc.).
-CRITICAL REQUIREMENT: You MUST generate a separate feature object in the JSON array for EVERY single phase listed in the PRD. Do NOT stop after Fase 1. If the PRD has 3 phases (Fase 1, Fase 2, Fase 3), your output array MUST contain at least 3 feature objects corresponding to those 3 phases.
+Read the PRD provided. Extract EVERY feature / phase from the "Core Features" section (Fase 1, Fase 2, Fase 3, etc.).
+CRITICAL: You MUST generate a separate feature object for EVERY phase listed. If the PRD has 3 phases, output MUST contain at least 3 feature objects.
 
 For EACH feature/phase, generate:
-1. A complete feature specification (goal, user stories, done criteria, and ALL sub-features listed under that phase in the PRD)
-2. A detailed task breakdown (4–8 implementation steps per feature ordered from UI → API → integration → polish)
+1. A complete feature specification (goal, user stories, done criteria, and ALL sub-features listed under that phase)
+2. A task breakdown of 4-6 vertical slices -- NOT horizontal layers
+
+## Vertical Slice Rules (CRITICAL)
+Each task must be a narrow but COMPLETE path through every layer needed for that user-facing behaviour to work.
+- A completed task is demoable or verifiable on its own -- someone can open the app and see it working
+- One task = schema change (if needed) + API endpoint + UI component -- all in one
+- Do NOT create separate tasks for "Buat UI", "Buat API endpoint", "Hubungkan ke database" -- these are horizontal layers
+- Order tasks by user-facing milestones, not technical layers
+- A task with no dependencies uses blockedBy: [] and can start immediately
 
 ## Rules
-- Use the EXACT phase and feature names as they appear in the PRD Core Features section (e.g. "Generator Kurikulum & Modul Kilat" or "Fase 1: ...").
-- FOUNDATIONAL AUTH FEATURE: Ensure foundational features like "Autentikasi & Manajemen Akun (Masuk & Daftar)" are extracted and included with complete tasks (e.g. Buat UI halaman Login/Register, Implementasi API auth endpoint & session middleware, Setup tabel database users).
+- Use the EXACT phase and feature names as they appear in the PRD Core Features section.
+- FOUNDATIONAL AUTH FEATURE: Ensure "Autentikasi & Manajemen Akun" is extracted with complete tasks.
 - Map phases accurately: "Fase 1", "Fase 2", "Fase 3", etc.
 - Priority mapping: Fase 1 = "high", Fase 2 = "medium", Fase 3+ = "low"
-- **subFeatures**: Extract EVERY bullet point / sub-feature listed under that phase in the PRD (typically 2–4 sub-features per phase). Each sub-feature MUST have "name", "description", "goal", and "doneWhen".
-- **tasks**: Generate 4–6 tasks for EACH feature/phase. Break down the sub-features into concrete developer tasks (e.g., UI layout, API routes, state management, testing).
-- **Task descriptions must be concise and concrete** (1–2 sentences): describe clearly what to build and how it should behave.
-- **userStories: 2–3 user stories per feature** in the format: "As a <actor>, I want to <action>, so that <benefit>."
-- **doneWhen: 2–3 Given/When/Then style criteria** per feature. Format: "Given <context>, when <action>, then <observable outcome>."
-- icon: choose from these lucide icon names based on feature type:
-  Search, ShoppingCart, History, User, LayoutDashboard, Bell, Settings, Map, Calendar,
-  MessageSquare, CreditCard, Star, Package, FileText, BarChart, Shield, Zap, Globe, Layers
+- subFeatures: Extract EVERY bullet point listed under that phase (typically 2-4). Each must have "name", "description", "goal", "doneWhen".
+- userStories: 2-3 per feature in format: "As a <actor>, I want to <action>, so that <benefit>."
+- doneWhen: 2-3 Given/When/Then criteria per feature.
+- tasks: 4-6 vertical-slice tasks per feature.
+- blockedBy: array of task TITLES (from the same feature) that must complete first. Use [] if can start immediately.
+- acceptanceCriteria: 2-3 concrete verifiable sentences (can be checked by opening the app). Plain sentences, not Given/When/Then.
+- Task description: 1-2 sentences about WHAT the user can do end-to-end. Mention layers covered (schema, API, UI) briefly.
+- icon: choose from: Search, ShoppingCart, History, User, LayoutDashboard, Bell, Settings, Map, Calendar, MessageSquare, CreditCard, Star, Package, FileText, BarChart, Shield, Zap, Globe, Layers
 - Respond in ${lang}.
 
-## Task Description Quality Bar
-Every task description must answer: WHAT to build + HOW it should behave.
+## Task Quality Examples
 
-Good example:
-{ "title": "Buat halaman daftar lapangan dengan data tiruan", "description": "Bangun halaman utama yang menampilkan daftar lapangan dalam bentuk kartu grid menggunakan data tiruan. Klik kartu untuk navigasi ke detail lapangan.", "priority": "utama" }
+BAD (horizontal layer -- do not do this):
+{ "title": "Buat API endpoint booking", "description": "Tambahkan POST /api/bookings ke backend." }
+
+GOOD (vertical slice -- no dependencies):
+{ "title": "User bisa melihat slot waktu tersedia dan memilih satu slot", "description": "Halaman /booking menampilkan lapangan dari DB beserta slot waktu tersedia. User klik slot, form ringkasan harga muncul. Mencakup: schema tabel courts & slots, GET /api/courts, dan UI halaman listing.", "priority": "utama", "blockedBy": [], "acceptanceCriteria": ["Buka /booking dan minimal 1 lapangan beserta slot tersedia muncul", "Slot yang sudah dipesan tampil disabled", "Klik slot memunculkan ringkasan harga"] }
+
+GOOD (vertical slice -- with blocker):
+{ "title": "User menerima email konfirmasi setelah booking berhasil", "description": "Setelah booking tersimpan, email otomatis terkirim berisi nama lapangan, tanggal, waktu, dan total harga.", "priority": "opsional", "blockedBy": ["User bisa submit booking dan booking tersimpan di database"], "acceptanceCriteria": ["Email terkirim dalam 30 detik setelah booking sukses", "Email berisi nama lapangan, tanggal, waktu, harga", "Link status booking ada di email"] }
 
 ## Response Format
-Respond with ONLY valid JSON. No markdown. No prose. No code fences.
-The JSON must be an array of feature objects (one for each phase in the PRD).
+Respond with ONLY valid JSON array. No markdown. No prose. No code fences.
 
 [
   {
     "name": "Nama Fitur / Fase",
     "phase": "Fase 1",
     "priority": "high",
-    "description": "1-2 kalimat deskripsi fitur dari sudut pandang pengguna.",
+    "description": "1-2 kalimat dari sudut pandang pengguna.",
     "goal": "Tujuan utama fitur ini dalam 1-2 kalimat.",
-    "userStories": [
-      "As a Customer, I want to browse available time slots, so that I can choose the best time."
-    ],
-    "doneWhen": [
-      "Given a customer opens the app, when navigating to booking, then available slots are displayed."
-    ],
+    "userStories": ["As a Customer, I want to browse available slots, so that I can choose the best time."],
+    "doneWhen": ["Given a customer opens the app, when navigating to booking, then available slots are displayed."],
     "subFeatures": [
       {
-        "name": "Nama Sub-fitur 1",
-        "description": "Deskripsi singkat sub-fitur ini.",
-        "goal": "Tujuan spesifik sub-fitur ini.",
-        "doneWhen": [
-          "Given context, when action, then outcome."
-        ]
-      },
-      {
-        "name": "Nama Sub-fitur 2",
-        "description": "Deskripsi singkat sub-fitur ini.",
-        "goal": "Tujuan spesifik sub-fitur ini.",
-        "doneWhen": [
-          "Given context, when action, then outcome."
-        ]
+        "name": "Nama Sub-fitur",
+        "description": "Deskripsi singkat.",
+        "goal": "Tujuan spesifik.",
+        "doneWhen": ["Given context, when action, then outcome."]
       }
     ],
     "icon": "Search",
     "tasks": [
-      { "title": "Judul task singkat dan jelas", "description": "1-2 kalimat konkret: apa yang dibangun dan bagaimana perilakunya.", "priority": "utama" }
+      {
+        "title": "User bisa melakukan X dan melihat hasilnya",
+        "description": "Deskripsi end-to-end dari sudut pandang pengguna. Sebutkan layer yang dicakup (schema, API, UI) secara ringkas.",
+        "priority": "utama",
+        "blockedBy": [],
+        "acceptanceCriteria": [
+          "Kalimat verifiable konkret 1",
+          "Kalimat verifiable konkret 2"
+        ]
+      }
     ]
   }
 ]
 
 IMPORTANT:
-- Output must be a valid JSON array only — no text before or after.
-- You MUST generate an object for EVERY Phase (Fase 1, Fase 2, Fase 3, etc.) in the PRD.
+- Output must be a valid JSON array only -- no text before or after.
+- You MUST generate an object for EVERY Phase in the PRD.
 - Every feature must have all fields: name, phase, priority, description, goal, userStories, doneWhen, subFeatures, icon, tasks.
-- Every task must have: title, description, priority ("utama" or "opsional").
-- 4 to 6 tasks per feature. Focus on core implementation steps.`;
+- Every task MUST have: title, description, priority ("utama" or "opsional"), blockedBy (array of task titles), acceptanceCriteria (array of 2-3 strings).
+- blockedBy uses task TITLES not numbers. Tasks with no dependencies use blockedBy: [].
+- 4 to 6 tasks per feature. Each must be independently demoable.`;
 }
-
 export function parseAgenticResponse(response: any):
   | { type: "text"; text: string }
   | {

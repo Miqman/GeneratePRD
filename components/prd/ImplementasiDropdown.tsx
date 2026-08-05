@@ -74,9 +74,12 @@ export function ImplementasiDropdown({ sessionId, prdContent, title, language }:
         tasks.forEach((t: PrdTask, i: number) => {
           const num = String(i + 1).padStart(2, "0");
           const slug = t.title.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
-          const blockerText = i > 0
-            ? `Ticket ${String(i).padStart(2, "0")}`
+          const blockerText = t.blockedBy && t.blockedBy.length > 0
+            ? t.blockedBy.map((b) => `- ${b}`).join("\n")
             : "None — can start immediately";
+          const criteriaLines = t.acceptanceCriteria && t.acceptanceCriteria.length > 0
+            ? t.acceptanceCriteria.map((c) => `- [ ] ${c}`).join("\n")
+            : `- [ ] Build end-to-end implementation for ${t.title}\n- [ ] Verify behavior and edge cases pass tests`;
 
           const ticketContent = [
             `# ${num} — ${t.title}`,
@@ -85,13 +88,13 @@ export function ImplementasiDropdown({ sessionId, prdContent, title, language }:
             ``,
             `**Feature:** ${t.featureName || "Core"} | **Priority:** ${t.priority}`,
             ``,
-            `**Blocked by:** ${blockerText}`,
+            `**Blocked by:**`,
+            blockerText,
             ``,
             `**Status:** ready-for-agent`,
             ``,
             `## Acceptance Criteria`,
-            `- [ ] Build end-to-end implementation for ${t.title}`,
-            `- [ ] Verify behavior and edge cases pass tests`,
+            criteriaLines,
           ].join("\n");
 
           ticketsFolder?.file(`${num}-${slug}.md`, ticketContent);
@@ -131,7 +134,15 @@ export function ImplementasiDropdown({ sessionId, prdContent, title, language }:
       const taskList = tasks
         .filter((t) => t.status === "belum_mulai" || t.status === "dikerjakan")
         .slice(0, 25)
-        .map((t, i) => `### Task ${i + 1}: ${t.title}\n- **ID:** \`${t.id}\`\n- **Feature:** ${t.featureName}\n- **Priority:** ${t.priority}\n- **Description:** ${t.description}`)
+        .map((t, i) => {
+          const blockedBy = t.blockedBy && t.blockedBy.length > 0
+            ? `\n- **Blocked by:** ${t.blockedBy.join(", ")}`
+            : "\n- **Blocked by:** None — can start immediately";
+          const criteria = t.acceptanceCriteria && t.acceptanceCriteria.length > 0
+            ? `\n- **Acceptance Criteria:**\n${t.acceptanceCriteria.map((c) => `  - [ ] ${c}`).join("\n")}`
+            : "";
+          return `### Task ${i + 1}: ${t.title}\n- **ID:** \`${t.id}\`\n- **Feature:** ${t.featureName}\n- **Priority:** ${t.priority}\n- **Description:** ${t.description}${blockedBy}${criteria}`;
+        })
         .join("\n\n");
 
       const prompt = [

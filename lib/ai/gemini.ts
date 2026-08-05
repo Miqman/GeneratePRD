@@ -173,7 +173,7 @@ const geminiProvider: AIProvider = {
       body: JSON.stringify({
         system_instruction: { parts: [{ text: CLARIFY_SYSTEM_PROMPT(language) }] },
         contents: [{ parts: [{ text: userContent }] }],
-        generationConfig: { temperature: 0.1, maxOutputTokens: 1024 },
+        generationConfig: { temperature: 0.1, maxOutputTokens: 2048 },
       }),
     });
     if (!response.ok) throw new Error(`Gemini API error: ${response.statusText}`);

@@ -166,7 +166,7 @@ const ninerouterProvider: AIProvider = {
           { role: "user", content: userContent },
         ],
         temperature: 0.1,
-        max_tokens: 1024,
+        max_tokens: 2048,
         stream: false,
       });
       return extractContent(data);

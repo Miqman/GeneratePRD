@@ -142,6 +142,8 @@ export interface PrdTask {
   description: string;
   status: TaskStatus;
   priority: TaskPriority;
+  blockedBy?: string[];          // task titles this depends on
+  acceptanceCriteria?: string[]; // [ ] checklist items
   order: number;
   createdAt: string;
   updatedAt: string;

@@ -136,19 +136,43 @@ export function FeatureDetailPanel({ feature, onClose }: FeatureDetailPanelProps
                 </span>
               )}
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-2.5">
               {tasks.map((task: PrdTask) => (
                 <div
                   key={task.id}
-                  className="flex items-start gap-2.5 p-2.5 rounded-lg hover:bg-surface-container transition-colors"
+                  className="p-3 rounded-lg bg-surface-container border border-border-subtle"
                 >
-                  <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${TASK_STATUS_DOT[task.status as keyof typeof TASK_STATUS_DOT] || TASK_STATUS_DOT.belum_mulai}`} />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-xs font-medium text-on-surface leading-snug line-clamp-2">{task.title}</p>
+                  {/* Header row */}
+                  <div className="flex items-start gap-2 mb-1.5">
+                    <span className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${TASK_STATUS_DOT[task.status as keyof typeof TASK_STATUS_DOT] || TASK_STATUS_DOT.belum_mulai}`} />
+                    <p className="text-xs font-semibold text-on-surface leading-snug flex-1">{task.title}</p>
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${PRIORITY_BADGE[task.priority as keyof typeof PRIORITY_BADGE] || PRIORITY_BADGE.utama}`}>
+                      {task.priority}
+                    </span>
                   </div>
-                  <span className={`text-[10px] px-1.5 py-0.5 rounded border shrink-0 ${PRIORITY_BADGE[task.priority as keyof typeof PRIORITY_BADGE] || PRIORITY_BADGE.utama}`}>
-                    {task.priority}
-                  </span>
+
+                  {/* Blocked by */}
+                  {task.blockedBy && task.blockedBy.length > 0 && (
+                    <div className="pl-4 mb-1.5">
+                      <span className="text-[10px] text-amber-400/80 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full">
+                        🔒 Butuh: {task.blockedBy.join(", ")}
+                      </span>
+                    </div>
+                  )}
+
+                  {/* Acceptance criteria */}
+                  {task.acceptanceCriteria && task.acceptanceCriteria.length > 0 && (
+                    <ul className="pl-4 space-y-1 mt-1.5">
+                      {task.acceptanceCriteria.map((c: string, ci: number) => (
+                        <li key={ci} className="flex items-start gap-1.5 text-[10px] text-text-secondary leading-relaxed">
+                          <span className="shrink-0 mt-0.5 w-3 h-3 rounded border border-border-subtle bg-surface-container-high flex items-center justify-center">
+                            {task.status === "selesai" && <span className="w-1.5 h-1.5 rounded-full bg-primary" />}
+                          </span>
+                          {c}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               ))}
             </div>

@@ -83,6 +83,8 @@ export const prdTasks = pgTable("prd_tasks", {
   description: text("description").notNull(),
   status: text("status").notNull().default("belum_mulai"), // "belum_mulai" | "dikerjakan" | "selesai" | "gagal"
   priority: text("priority").notNull().default("utama"),   // "utama" | "opsional"
+  blockedBy: jsonb("blocked_by"),      // string[] — task titles/numbers this is blocked by
+  acceptanceCriteria: jsonb("acceptance_criteria"), // string[] — [ ] checklist items
   order: integer("order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),

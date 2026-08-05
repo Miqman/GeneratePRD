@@ -5,27 +5,47 @@ import { getAIProvider } from "@/lib/ai/provider";
 
 function getFallbackQuestions(p: string, lang: string) {
   const isId = lang === "id";
-  const trimmed = p.trim();
-  const shortPrompt = trimmed.length > 40 ? `"${trimmed.slice(0, 37)}..."` : trimmed ? `"${trimmed}"` : "ini";
   return isId
     ? [
         {
-          text: `Siapa target pengguna utama yang akan berinteraksi langsung dengan sistem ${shortPrompt}?`,
+          text: "Siapa target pengguna utama sistem ini?",
+          type: "choice",
+          choices: ["Pengguna akhir individu", "Tim internal perusahaan", "Pelaku bisnis / UMKM", "Multi-tenant / beragam klien"],
+        },
+        {
+          text: "Apa kendala utama yang ingin diselesaikan produk ini?",
           type: "open",
         },
         {
-          text: "Apa kendala atau alur kerja manual utama yang ingin diselesaikan terlebih dahulu?",
-          type: "open",
+          text: "Integrasi atau sistem eksternal apa saja yang diperlukan?",
+          type: "multi-choice",
+          choices: ["Tidak ada (standalone)", "Payment gateway", "Notifikasi email / WhatsApp", "API pihak ketiga", "Penyimpanan cloud"],
+        },
+        {
+          text: "Model bisnis atau monetisasi yang direncanakan?",
+          type: "choice",
+          choices: ["Gratis / internal tool", "Langganan bulanan (SaaS)", "Bayar per penggunaan", "One-time purchase"],
         },
       ]
     : [
         {
-          text: `Who are the primary target users interacting directly with ${shortPrompt}?`,
+          text: "Who are the primary target users of this system?",
+          type: "choice",
+          choices: ["Individual end users", "Internal company team", "Businesses / SMEs", "Multi-tenant / various clients"],
+        },
+        {
+          text: "What is the core problem or friction this product aims to solve?",
           type: "open",
         },
         {
-          text: "What key friction or manual workflow are you trying to resolve first?",
-          type: "open",
+          text: "What external integrations or systems are needed?",
+          type: "multi-choice",
+          choices: ["None (standalone)", "Payment gateway", "Email / messaging notifications", "Third-party APIs", "Cloud storage"],
+        },
+        {
+          text: "What is the planned business or monetization model?",
+          type: "choice",
+          choices: ["Free / internal tool", "Monthly subscription (SaaS)", "Pay-per-use", "One-time purchase"],
         },
       ];
 }

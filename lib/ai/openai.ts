@@ -176,7 +176,7 @@ const openaiProvider: AIProvider = {
           { role: "user", content: userContent },
         ],
         temperature: 0.1,
-        max_tokens: 1024,
+        max_tokens: 2048,
       }),
     });
     if (!response.ok) throw new Error(`OpenAI API error: ${response.statusText}`);

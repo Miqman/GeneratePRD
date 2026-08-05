@@ -307,6 +307,29 @@ export function TaskBoard({ sessionId }: TaskBoardProps) {
                           <p className="mt-0.5 text-xs text-muted-foreground leading-relaxed">
                             {task.description}
                           </p>
+
+                          {/* Blocked by */}
+                          {task.blockedBy && task.blockedBy.length > 0 && (
+                            <div className="mt-1.5">
+                              <span className="text-[10px] text-amber-400/80 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-full leading-none">
+                                🔒 {task.blockedBy.length === 1 ? "1 prasyarat" : `${task.blockedBy.length} prasyarat`}
+                              </span>
+                            </div>
+                          )}
+
+                          {/* Acceptance criteria */}
+                          {task.acceptanceCriteria && task.acceptanceCriteria.length > 0 && (
+                            <ul className="mt-2 space-y-1">
+                              {task.acceptanceCriteria.map((c: string, ci: number) => (
+                                <li key={ci} className="flex items-start gap-1.5 text-[10px] text-muted-foreground leading-relaxed">
+                                  <span className="shrink-0 mt-0.5 w-3 h-3 rounded border border-border/60 flex items-center justify-center">
+                                    {task.status === "selesai" && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />}
+                                  </span>
+                                  {c}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
                         </div>
 
                         {/* Dropdown status update */}

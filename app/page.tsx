@@ -305,7 +305,17 @@ export default function LandingPage() {
     });
     doGenerate(finalAnswers);
   };
-  const handleSkipClarification = () => doGenerate({});
+  const handleSkipClarification = () => {
+    // ponytail: build best-practice defaults from question choices so the
+    // generator has signal even when the user skips. Open questions left blank.
+    const defaults: Record<string, string> = {};
+    questions.forEach((q) => {
+      if ((q.type === "choice" || q.type === "multi-choice") && q.choices?.length) {
+        defaults[q.text] = q.choices[0]; // first choice = most common / safest default
+      }
+    });
+    doGenerate(defaults);
+  };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === "Enter" && !e.shiftKey) {
