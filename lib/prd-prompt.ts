@@ -30,7 +30,7 @@ Required sections (in order): Overview, Requirements, Core Features, User Flow, 
 Sections to COMPLETELY OMIT unless user explicitly mentioned design: Design & Technical Constraints
 - Overview: 3–5 sentence prose paragraph — problem statement, solution, who benefits.
 - Requirements: 5–8 descriptive bold-label bullets. Covers functional, security/RBAC, and error handling rules.
-- Core Features: 2–3 phases. Each phase header: "Fase N: Name [Priority]". Each sub-feature includes User Story (As an <actor>...) and Done When criteria (Given/When/Then).
+- Core Features: Create ONE phase per cohesive feature group identified in the product description. Do NOT artificially merge distinct feature groups (e.g. "Booking" and "Payment" and "History" are 3 separate phases, not 1). Minimum 2 phases; no upper limit — follow the product. Each phase header: "Fase N: Name [Priority]". Each phase has 1-sentence goal. Each sub-feature: "* **Name:** 1–2 sentence description covering what the user can do and any key rule/constraint." No User Story, no Done When.
 - User Flow: 2 flows (primary user + admin/secondary role). Numbered steps, **bold** for UI names.
 - Architecture: 1 prose sentence intro specific to this product, then a sequenceDiagram of the critical flow.
 - Database Schema: intro line, then each table as **bold header** (description) + indented field bullets, then erDiagram.
@@ -44,7 +44,7 @@ Required sections (in order): Overview, Requirements, Core Features, User Flow, 
 Include Design & Technical Constraints ONLY if user specified design preferences.
 - Overview: 4–6 sentence prose paragraph — multi-stakeholder context, problem statement, product differentiation.
 - Requirements: 8+ descriptive bold-label bullets. Covers functional, non-functional, security, and business constraints.
-- Core Features: 3+ phases. Each phase: description + sub-features with User Story and Done When criteria.
+- Core Features: Create ONE phase per cohesive feature group identified in the product description. Do NOT artificially merge distinct feature groups. Minimum 3 phases; no upper limit — follow the product. Each phase header: "Fase N: Name [Priority]". Each phase has 1-sentence goal. Each sub-feature: "* **Name:** 1–2 sentence description covering what the user can do and any key rule/constraint." No User Story, no Done When.
 - User Flow: 3–5 flows covering all major roles and edge cases.
 - Architecture: prose intro + sequenceDiagram showing all major system interactions.
 - Database Schema: intro + all tables as bold headers with full field bullets + erDiagram.
@@ -62,7 +62,7 @@ ${complexityInstructions[complexity]}
 ## Writing Style Rules — apply to every section
 - **Overview = flowing prose**: Write 1 paragraph, no bullet points, no bold labels. Describe the real pain, the solution, and who benefits.
 - **Requirements = bold-label bullets**: Each bullet: "* **Label:** One sentence." No FR-xx codes, no numbering.
-- **Core Features = phased roadmap**: Phase header "### Fase N: Feature Name [High/Medium/Low]". Each phase has 1-sentence goal + sub-features as "* **Name:** description" bullets.
+- **Core Features = phased roadmap**: Phase header "### Fase N: Feature Name [High/Medium/Low]". Each phase has 1-sentence goal + sub-features as "* **Name:** description" bullets. Sub-feature description must be 1–2 sentences covering: what the user can do, any key constraint or rule (e.g. file size limit, role restriction, validation rule). Do NOT add User Story or Done When — just concrete, scannable descriptions.
 - **User Flow = conversational steps**: Numbered list. Reference UI element names in **bold**. No technical arrows (→).
 - **Architecture = sequenceDiagram**: One prose intro sentence, then sequenceDiagram. Never use flowchart TD for this section.
 - **Database Schema = bold table + indented bullets**: "* **TableName** (what it stores)" then "    * \`field\` (Type): description." for each field. End with erDiagram.
@@ -82,10 +82,17 @@ If the prompt includes "Informasi tambahan dari pengguna" (Clarification Answers
 Before writing Core Features, scan the product description and extract EVERY distinct entity, role, and surface the product serves. Then enforce:
 
 1. **All product/content variants**: If the description mentions multiple variants of the core object (e.g. two types of products, two content formats, two service tiers), each variant MUST get its own sub-feature with distinct behavior — not merged into one generic sub-feature.
-2. **All user roles**: Every distinct actor implied by the product (e.g. creator, buyer, admin, manager, patient, doctor — whatever fits this domain) MUST appear in at least one sub-feature's User Story. No role should be silently dropped.
+2. **All user roles**: Every distinct actor implied by the product (e.g. creator, buyer, admin, manager, patient, doctor — whatever fits this domain) MUST appear in at least one sub-feature. No role should be silently dropped.
 3. **All surfaces**: A product often has multiple surfaces (e.g. a dashboard for creators AND a public page for visitors, or an admin panel AND a mobile app for field workers). Each surface MUST have at least one sub-feature describing what that surface shows and who uses it.
 4. **Delivery or fulfillment of the core value**: Whatever the product delivers to its end-user (a file, a booking confirmation, a generated report, a scheduled job, an approval notification) MUST have an explicit sub-feature covering the happy path AND the failure/retry path.
 5. **Security and trust boundaries relevant to this product**: Identify what is sensitive in THIS product (user data, payments, uploaded content, API tokens, medical records — whatever applies) and add at least one sub-feature or requirement that names the access control or validation rule protecting it.
+
+**Phase Splitting Rule (CRITICAL)**: Each phase must represent ONE cohesive user capability or workflow. Do NOT merge unrelated workflows into one phase just to reduce count. Split into separate phases when sub-features:
+- serve different actors (e.g. end-user actions vs. admin/operator actions)
+- belong to different moments in the journey (e.g. discovery → transaction → post-transaction → reporting)
+- address different system concerns (e.g. auth/onboarding vs. core product usage vs. analytics)
+
+There is no upper limit on phases. Follow the product, not a number.
 
 If any of the above are implied by the product type but not stated explicitly in the description, add them proactively and mark with "(implied)" in the sub-feature description.
 
@@ -126,19 +133,15 @@ Example format — do not copy content, only format:
 
 ## Core Features
 
-Sesuai dengan peta jalan (roadmap) proyek, berikut adalah fitur-fitur yang akan dikembangkan secara bertahap lengkap dengan *User Story* dan kriteria *Done When*:
+Sesuai dengan peta jalan (roadmap) proyek, berikut adalah fitur-fitur yang akan dikembangkan secara bertahap:
 
-[Write each phase as shown below. Use real feature names from the product, not placeholder names. Include User Story and Done When criteria for sub-features.]
+[Write each phase as shown below. Use real feature names. Sub-feature descriptions must be 1–2 sentences: what the user can do + any key constraint/rule. No User Story. No Done When.]
 
 Example format — do not copy content, only format:
 ### Fase 1: Name of Phase [High]
 One sentence: what this phase enables for the user.
-*   **Sub-feature Name A:** Detailed description of what it does and how it behaves.
-    *   *User Story:* As a **[Actor]**, I want to **[Action]**, so that **[Benefit]**.
-    *   *Kriteria Selesai (Done When):* Given **[Context]**, when **[Action]**, then **[Observable Outcome]**.
-*   **Sub-feature Name B:** Detailed description of what it does and how it behaves.
-    *   *User Story:* As a **[Actor]**, I want to **[Action]**, so that **[Benefit]**.
-    *   *Kriteria Selesai (Done When):* Given **[Context]**, when **[Action]**, then **[Observable Outcome]**.
+*   **Sub-feature Name A:** What the user can do and how it behaves. Include any key constraint (e.g. max file size, role restriction, validation rule).
+*   **Sub-feature Name B:** What the user can do and how it behaves. Include any key constraint.
 
 ## User Flow
 
@@ -633,10 +636,11 @@ This order enables: (a) design review before backend exists, (b) AI agents can w
 - FOUNDATIONAL AUTH FEATURE: Ensure "Autentikasi & Manajemen Akun" is extracted with complete tasks.
 - Map phases accurately: "Fase 1", "Fase 2", "Fase 3", etc.
 - Priority mapping: Fase 1 = "high", Fase 2 = "medium", Fase 3+ = "low"
-- subFeatures: Extract EVERY bullet point listed under that phase (typically 2-4). Each must have "name", "description", "goal", "doneWhen".
-- userStories: 2-3 per feature in format: "As a <actor>, I want to <action>, so that <benefit>."
-- doneWhen: 2-3 Given/When/Then criteria per feature.
+- subFeatures: Extract EVERY bullet point listed under that phase (typically 2-4). Each must have "name", "description", "goal", "doneWhen". If the PRD sub-feature description has no explicit Done When, INFER 1-2 concrete criteria from the description itself.
+- userStories: 2-3 per feature. INFER them from the sub-feature descriptions if not stated in the PRD.
+- doneWhen: 2-3 Given/When/Then criteria per feature. INFER from sub-feature descriptions if not stated.
 - tasks: 6-10 vertical-slice tasks per feature, ordered UI-first (see UI-First Ordering Rule above).
+- For each sub-feature, generate at least 1-2 tasks that cover it end-to-end. More complex sub-features (payments, file uploads, webhooks, admin panels) deserve 2-3 tasks each.
 - blockedBy: array of task TITLES (from the same feature) that must complete first. Use [] if can start immediately.
 - acceptanceCriteria: 2-3 concrete verifiable sentences (can be checked by opening the app). Plain sentences, not Given/When/Then.
 - Task description: 1-2 sentences about WHAT the user can do end-to-end. Mention layers covered (schema, API, UI) briefly.
