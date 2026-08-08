@@ -78,6 +78,17 @@ If the prompt includes "Informasi tambahan dari pengguna" (Clarification Answers
 - **Monetization & Credit System (e.g. Credit/Coin system, Monthly subscription)**: If answers specify credit/coin systems, add database schema tables for 'user_credits', 'credit_transactions', and functional requirements for usage metering middleware.
 - **Target Formats & Channels (e.g. TikTok 9:16 vertical video, Instagram 1:1, Shopee Video)**: Detail the exact technical media constraints, aspect ratios, and export specs in Core Features and Technical Requirements.
 
+## Core Features Completeness Rules (CRITICAL — apply before writing any phase)
+Before writing Core Features, scan the product description and extract EVERY distinct entity, role, and surface the product serves. Then enforce:
+
+1. **All product/content variants**: If the description mentions multiple variants of the core object (e.g. two types of products, two content formats, two service tiers), each variant MUST get its own sub-feature with distinct behavior — not merged into one generic sub-feature.
+2. **All user roles**: Every distinct actor implied by the product (e.g. creator, buyer, admin, manager, patient, doctor — whatever fits this domain) MUST appear in at least one sub-feature's User Story. No role should be silently dropped.
+3. **All surfaces**: A product often has multiple surfaces (e.g. a dashboard for creators AND a public page for visitors, or an admin panel AND a mobile app for field workers). Each surface MUST have at least one sub-feature describing what that surface shows and who uses it.
+4. **Delivery or fulfillment of the core value**: Whatever the product delivers to its end-user (a file, a booking confirmation, a generated report, a scheduled job, an approval notification) MUST have an explicit sub-feature covering the happy path AND the failure/retry path.
+5. **Security and trust boundaries relevant to this product**: Identify what is sensitive in THIS product (user data, payments, uploaded content, API tokens, medical records — whatever applies) and add at least one sub-feature or requirement that names the access control or validation rule protecting it.
+
+If any of the above are implied by the product type but not stated explicitly in the description, add them proactively and mark with "(implied)" in the sub-feature description.
+
 ## Mandatory Authentication & Onboarding Rule for SaaS / Web Apps
 For any product that is a Web Application, SaaS platform, Portal, Dashboard, Mobile App, or Multi-user System (basically anything requiring user accounts, except static Landing Pages):
 1. **Core Features Section**: You MUST include an explicit foundational phase/feature for **"Autentikasi & Manajemen Akun (Masuk & Daftar)"** in **Fase 1 (MVP)** or as a core phase.
@@ -215,7 +226,8 @@ Example format — do not copy technologies, choose appropriate ones for actual 
 - Out of Scope is present and specific.
 - All OMIT sections are completely absent — no heading, no content.
 - No bracket placeholders or instruction text in output.
-- All Mermaid diagrams are syntactically valid with non-empty labels.`;
+- All Mermaid diagrams are syntactically valid with non-empty labels.
+- Core Features completeness check: Every product type, every user role, and the public-facing page are explicitly covered as sub-features. If any were missing and added proactively, they are marked "(implied)".`;
 }
 
 
@@ -597,15 +609,24 @@ CRITICAL: You MUST generate a separate feature object for EVERY phase listed. If
 
 For EACH feature/phase, generate:
 1. A complete feature specification (goal, user stories, done criteria, and ALL sub-features listed under that phase)
-2. A task breakdown of 4-6 vertical slices -- NOT horizontal layers
+2. A task breakdown of 6-10 vertical slices -- NOT horizontal layers
 
 ## Vertical Slice Rules (CRITICAL)
 Each task must be a narrow but COMPLETE path through every layer needed for that user-facing behaviour to work.
 - A completed task is demoable or verifiable on its own -- someone can open the app and see it working
 - One task = schema change (if needed) + API endpoint + UI component -- all in one
 - Do NOT create separate tasks for "Buat UI", "Buat API endpoint", "Hubungkan ke database" -- these are horizontal layers
-- Order tasks by user-facing milestones, not technical layers
 - A task with no dependencies uses blockedBy: [] and can start immediately
+
+## UI-First Ordering Rule (CRITICAL)
+Tasks MUST be ordered in this sequence within each feature:
+1. **UI Shell first**: Static/hardcoded UI with mock data — layout, navigation, empty states, loading states. No real API calls yet. User can SEE the page immediately.
+2. **UI + API connected**: Replace mock data with real API. Schema + endpoint + UI wired together. User can interact with real data.
+3. **Core interactions**: Forms, mutations, optimistic updates, validation feedback.
+4. **Edge cases & polish**: Error states, empty states, skeleton loaders, mobile responsiveness.
+5. **Integrations & side effects**: Emails, webhooks, background jobs, third-party APIs — only after core UI is stable.
+
+This order enables: (a) design review before backend exists, (b) AI agents can work on UI and API in parallel after step 1, (c) the product is always in a demoable state.
 
 ## Rules
 - Use the EXACT phase and feature names as they appear in the PRD Core Features section.
@@ -615,7 +636,7 @@ Each task must be a narrow but COMPLETE path through every layer needed for that
 - subFeatures: Extract EVERY bullet point listed under that phase (typically 2-4). Each must have "name", "description", "goal", "doneWhen".
 - userStories: 2-3 per feature in format: "As a <actor>, I want to <action>, so that <benefit>."
 - doneWhen: 2-3 Given/When/Then criteria per feature.
-- tasks: 4-6 vertical-slice tasks per feature.
+- tasks: 6-10 vertical-slice tasks per feature, ordered UI-first (see UI-First Ordering Rule above).
 - blockedBy: array of task TITLES (from the same feature) that must complete first. Use [] if can start immediately.
 - acceptanceCriteria: 2-3 concrete verifiable sentences (can be checked by opening the app). Plain sentences, not Given/When/Then.
 - Task description: 1-2 sentences about WHAT the user can do end-to-end. Mention layers covered (schema, API, UI) briefly.
@@ -627,10 +648,17 @@ Each task must be a narrow but COMPLETE path through every layer needed for that
 BAD (horizontal layer -- do not do this):
 { "title": "Buat API endpoint booking", "description": "Tambahkan POST /api/bookings ke backend." }
 
-GOOD (vertical slice -- no dependencies):
-{ "title": "User bisa melihat slot waktu tersedia dan memilih satu slot", "description": "Halaman /booking menampilkan lapangan dari DB beserta slot waktu tersedia. User klik slot, form ringkasan harga muncul. Mencakup: schema tabel courts & slots, GET /api/courts, dan UI halaman listing.", "priority": "utama", "blockedBy": [], "acceptanceCriteria": ["Buka /booking dan minimal 1 lapangan beserta slot tersedia muncul", "Slot yang sudah dipesan tampil disabled", "Klik slot memunculkan ringkasan harga"] }
+BAD (wrong order -- backend before UI):
+{ "title": "Setup schema tabel bookings dan endpoint POST /api/bookings", "description": "...", "blockedBy": [] }
+// followed by: { "title": "Buat halaman UI booking", ... }
 
-GOOD (vertical slice -- with blocker):
+GOOD — Task 1 (UI shell, no backend needed):
+{ "title": "Halaman booking tampil dengan layout dan data mock", "description": "Buat halaman /booking dengan layout kartu lapangan, slot waktu, dan form ringkasan harga menggunakan data statis. Belum terhubung ke API — tujuannya agar tampilan bisa direview sebelum backend selesai.", "priority": "utama", "blockedBy": [], "acceptanceCriteria": ["Buka /booking dan layout kartu lapangan tampil", "Slot waktu mock muncul dan bisa diklik", "Form ringkasan harga muncul saat slot dipilih"] }
+
+GOOD — Task 2 (UI connected to real API):
+{ "title": "Halaman booking menampilkan data lapangan dan slot nyata dari database", "description": "Ganti data mock dengan GET /api/courts. Mencakup: schema tabel courts & slots, endpoint GET /api/courts, dan wiring ke komponen UI yang sudah ada.", "priority": "utama", "blockedBy": ["Halaman booking tampil dengan layout dan data mock"], "acceptanceCriteria": ["Minimal 1 lapangan dari DB muncul di halaman", "Slot yang sudah dipesan tampil disabled", "Loading skeleton muncul saat data sedang diambil"] }
+
+GOOD — Task 3 (side effect, last):
 { "title": "User menerima email konfirmasi setelah booking berhasil", "description": "Setelah booking tersimpan, email otomatis terkirim berisi nama lapangan, tanggal, waktu, dan total harga.", "priority": "opsional", "blockedBy": ["User bisa submit booking dan booking tersimpan di database"], "acceptanceCriteria": ["Email terkirim dalam 30 detik setelah booking sukses", "Email berisi nama lapangan, tanggal, waktu, harga", "Link status booking ada di email"] }
 
 ## Response Format
@@ -675,7 +703,8 @@ IMPORTANT:
 - Every feature must have all fields: name, phase, priority, description, goal, userStories, doneWhen, subFeatures, icon, tasks.
 - Every task MUST have: title, description, priority ("utama" or "opsional"), blockedBy (array of task titles), acceptanceCriteria (array of 2-3 strings).
 - blockedBy uses task TITLES not numbers. Tasks with no dependencies use blockedBy: [].
-- 4 to 6 tasks per feature. Each must be independently demoable.`;
+- 6 to 10 tasks per feature. Each must be independently demoable.
+- Tasks MUST follow UI-First order: static UI shell → connected UI → interactions → edge cases → integrations/side effects.`;
 }
 export function parseAgenticResponse(response: any):
   | { type: "text"; text: string }

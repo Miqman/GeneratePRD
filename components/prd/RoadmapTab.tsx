@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import {
   Search, ShoppingCart, History, User, LayoutDashboard, Bell, Settings,
   Map, Calendar, MessageSquare, CreditCard, Star, Package, FileText,
@@ -12,6 +12,7 @@ import { FeatureDetailPanel } from "./FeatureDetailPanel";
 import {
   ReactFlow,
   Background,
+  BackgroundVariant,
   Controls,
   ReactFlowProvider,
   useNodesState,
@@ -36,7 +37,7 @@ const ICON_MAP: Record<string, React.ElementType> = {
 
 function RootNode({ data }: { data: { label: string } }) {
   return (
-    <div className="w-52 bg-[#1b1d24] rounded-2xl border border-primary/40 p-4 shadow-xl text-left relative">
+    <div className="w-52 bg-surface-container rounded-2xl border border-primary/40 p-4 shadow-xl text-left relative">
       <div className="flex items-center gap-2 mb-2">
         <div className="w-6 h-6 rounded-lg bg-primary/20 flex items-center justify-center shrink-0">
           <FileText className="w-3.5 h-3.5 text-primary" />
@@ -57,40 +58,37 @@ function FeaturePhaseNode({ data }: { data: { feature: RoadmapFeature; isSelecte
   const { feature, isSelected } = data;
   if (!feature) return null;
 
-
   const Icon = ICON_MAP[feature.icon] || Layers;
   const tasks = feature.tasks || [];
   const taskCount = tasks.length;
   const doneCount = tasks.filter((t: PrdTask) => t.status === "selesai").length;
   const phaseLabel = (feature.phase || "FASE 1").toUpperCase();
-
-  // console.log(feature, "<<<< feature.name");
-
+  const displayName = feature.name.replace(/^(fase|phase)\s+\d+\s*:\s*/i, "");
 
   return (
     <div
-      className={`w-64 text-left p-4 rounded-2xl border bg-[#1b1d24] shadow-lg transition-all duration-200 relative ${isSelected
+      className={`w-64 text-left p-4 rounded-2xl border bg-surface-container shadow-lg transition-all duration-200 relative ${isSelected
         ? "border-primary bg-primary/5 shadow-primary/10"
-        : "border-border-subtle/60 hover:border-primary/40"
+        : "border-border-subtle hover:border-primary/40"
         }`}
     >
       <Handle type="target" position={Position.Left} className="!bg-primary/60 !w-2.5 !h-2.5 !border-surface-container" />
 
       {/* Top row: Icon + Feature Name & Phase Badge */}
       <div className="flex items-start justify-between gap-2 mb-2">
-        <div className="flex items-center gap-2 min-w-0">
-          <div className="p-1.5 rounded-lg bg-surface-container border border-border-subtle shrink-0">
+        <div className="flex items-center gap-2 min-w-0" title={feature.name}>
+          <div className="p-1.5 rounded-lg bg-surface-container-high border border-border-subtle shrink-0">
             <Icon className="w-4 h-4 text-primary" />
           </div>
-          <span className="text-xs font-bold text-on-surface truncate">{feature.name}</span>
+          <span className="text-xs font-bold text-on-surface truncate">{displayName}</span>
         </div>
-        <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 uppercase shrink-0">
+        <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-red-500/20 text-red-500 border border-red-500/30 uppercase shrink-0">
           {phaseLabel}
         </span>
       </div>
 
       {/* Status & Counter Row */}
-      <div className="flex items-center justify-between text-[10px] text-text-secondary mt-3 pt-2.5 border-t border-white/5">
+      <div className="flex items-center justify-between text-[10px] text-text-secondary mt-3 pt-2.5 border-t border-border-subtle/50">
         <span className="flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-text-secondary/50" />
           Direncanakan
@@ -113,7 +111,7 @@ function SubFeatureCardNode({ data }: { data: { feature: RoadmapFeature } }) {
   const subFeatures = feature.subFeatures || [];
 
   return (
-    <div className="w-64 text-left p-4 rounded-2xl border border-border-subtle/60 bg-[#1b1d24] shadow-lg relative">
+    <div className="w-64 text-left p-4 rounded-2xl border border-border-subtle bg-surface-container shadow-lg relative">
       <Handle type="target" position={Position.Left} className="!bg-primary/60 !w-2.5 !h-2.5 !border-surface-container" />
 
       {/* Card Header */}
@@ -128,7 +126,7 @@ function SubFeatureCardNode({ data }: { data: { feature: RoadmapFeature } }) {
           subFeatures.map((sub, idx) => (
             <div
               key={idx}
-              className="bg-[#13141a] rounded-xl px-3 py-2 text-xs text-on-surface/90 border border-white/5 flex items-center gap-2"
+              className="bg-surface-container-high rounded-xl px-3 py-2 text-xs text-on-surface/90 border border-border-subtle/40 flex items-center gap-2"
             >
               <span className="text-text-secondary text-[10px]">•</span>
               <span className="truncate font-medium">{sub.name}</span>
@@ -162,7 +160,7 @@ function TasksCardNode({ data }: { data: { feature: RoadmapFeature } }) {
   const doneCount = tasks.filter((t: PrdTask) => t.status === "selesai").length;
 
   return (
-    <div className="w-72 text-left p-4 rounded-2xl border border-border-subtle/60 bg-[#1b1d24] shadow-lg relative">
+    <div className="w-72 text-left p-4 rounded-2xl border border-border-subtle bg-surface-container shadow-lg relative">
       <Handle type="target" position={Position.Left} className="!bg-primary/60 !w-2.5 !h-2.5 !border-surface-container" />
 
       {/* Card Header */}
@@ -180,7 +178,7 @@ function TasksCardNode({ data }: { data: { feature: RoadmapFeature } }) {
           tasks.map((task, idx) => (
             <div
               key={task.id || idx}
-              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#13141a] border border-white/5 text-xs text-on-surface/90"
+              className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-surface-container-high border border-border-subtle/40 text-xs text-on-surface/90"
             >
               {task.status === "selesai" ? (
                 <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
@@ -228,6 +226,7 @@ interface RoadmapCanvasProps {
   setSelectedFeature: (feature: RoadmapFeature | null) => void;
   generateRoadmap: () => void;
   generating: boolean;
+  isOwner: boolean;
 }
 
 function RoadmapCanvas({
@@ -236,6 +235,7 @@ function RoadmapCanvas({
   setSelectedFeature,
   generateRoadmap,
   generating,
+  isOwner,
 }: RoadmapCanvasProps) {
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
@@ -301,7 +301,7 @@ function RoadmapCanvas({
         source: "root",
         target: phaseNodeId,
         type: "smoothstep",
-        style: { stroke: "#64748b", strokeWidth: 1.5, opacity: 0.8 },
+        style: { stroke: "var(--color-border-subtle, #64748b)", strokeWidth: 1.5, opacity: 0.8 },
       });
 
       // Edge 2: Feature Phase Node -> SubFeature Card Node (Dashed)
@@ -310,7 +310,7 @@ function RoadmapCanvas({
         source: phaseNodeId,
         target: subFeatureNodeId,
         type: "smoothstep",
-        style: { stroke: "#64748b", strokeWidth: 1.5, strokeDasharray: "4 4", opacity: 0.8 },
+        style: { stroke: "var(--color-border-subtle, #64748b)", strokeWidth: 1.5, strokeDasharray: "4 4", opacity: 0.8 },
       });
 
       // Edge 3: SubFeature Card Node -> Tasks Card Node (Dashed)
@@ -319,7 +319,7 @@ function RoadmapCanvas({
         source: subFeatureNodeId,
         target: tasksNodeId,
         type: "smoothstep",
-        style: { stroke: "#64748b", strokeWidth: 1.5, strokeDasharray: "4 4", opacity: 0.8 },
+        style: { stroke: "var(--color-border-subtle, #64748b)", strokeWidth: 1.5, strokeDasharray: "4 4", opacity: 0.8 },
       });
     });
 
@@ -355,6 +355,8 @@ function RoadmapCanvas({
     }
   };
 
+  const nodeTypesMemo = useMemo(() => nodeTypes, []);
+
   return (
     <div className="flex-1 flex overflow-hidden relative">
       <style>{`
@@ -388,7 +390,7 @@ function RoadmapCanvas({
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
           onNodeClick={onNodeClick}
-          nodeTypes={nodeTypes}
+          nodeTypes={nodeTypesMemo}
           fitView
           fitViewOptions={{ padding: 0.15 }}
           minZoom={0.2}
@@ -396,7 +398,7 @@ function RoadmapCanvas({
           proOptions={{ hideAttribution: true }}
           className="bg-transparent"
         >
-          <Background color="#334155" gap={20} size={1} style={{ opacity: 0.2 }} />
+          <Background variant={BackgroundVariant.Dots} gap={24} size={1.5} className="!opacity-40 [&_circle]:fill-text-secondary" />
           <Controls showInteractive={false} className="!border-0 !shadow-none" />
         </ReactFlow>
       </div>
@@ -411,14 +413,16 @@ function RoadmapCanvas({
           <Maximize2 className="w-3 h-3" />
           Focus
         </button>
-        <button
-          onClick={generateRoadmap}
-          disabled={generating}
-          className="flex items-center gap-2 px-3 py-1.5 text-xs text-text-secondary bg-surface-container border border-border-subtle rounded-lg hover:border-primary/30 hover:text-primary transition-all cursor-pointer disabled:opacity-50 shadow-md"
-        >
-          {generating ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}
-          {generating ? "Menyinkronkan..." : "Sync Roadmap & Tasks"}
-        </button>
+        {isOwner && (
+          <button
+            onClick={generateRoadmap}
+            disabled={generating}
+            className="flex items-center gap-2 px-3 py-1.5 text-xs text-text-secondary bg-surface-container border border-border-subtle rounded-lg hover:border-primary/30 hover:text-primary transition-all cursor-pointer disabled:opacity-50 shadow-md"
+          >
+            {generating ? <Loader2 className="w-3 h-3 animate-spin" /> : <RefreshCw className="w-3 h-3" />}
+            {generating ? "Menyinkronkan..." : "Sync Roadmap & Tasks"}
+          </button>
+        )}
       </div>
     </div>
   );
@@ -430,10 +434,11 @@ function RoadmapCanvas({
 
 interface RoadmapTabProps {
   sessionId: string;
-  roadmapStatus?: string | null; // "pending" | "ready" | "failed" | null
+  roadmapStatus?: string | null;
+  isOwner?: boolean;
 }
 
-export function RoadmapTab({ sessionId, roadmapStatus: initialStatus }: RoadmapTabProps) {
+export function RoadmapTab({ sessionId, roadmapStatus: initialStatus, isOwner = false }: RoadmapTabProps) {
   const [features, setFeatures] = useState<RoadmapFeature[]>([]);
   const [loading, setLoading] = useState(true);
   const [generating, setGenerating] = useState(false);
@@ -556,17 +561,21 @@ export function RoadmapTab({ sessionId, roadmapStatus: initialStatus }: RoadmapT
         <div>
           <p className="text-base font-semibold text-on-surface mb-1">Roadmap gagal dibuat</p>
           <p className="text-sm text-text-secondary max-w-xs">
-            AI tidak berhasil memproses PRD ini. Coba generate ulang secara manual.
+            {isOwner
+              ? "AI tidak berhasil memproses PRD ini. Coba generate ulang secara manual."
+              : "Pemilik PRD belum berhasil membuat roadmap untuk proyek ini."}
           </p>
         </div>
-        <button
-          onClick={generateRoadmap}
-          disabled={generating}
-          className="flex items-center gap-2 px-5 py-2.5 bg-primary text-on-primary rounded-lg font-semibold text-sm hover:bg-primary-fixed transition-all disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
-        >
-          {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-          {generating ? "Membuat roadmap..." : "Generate Ulang"}
-        </button>
+        {isOwner && (
+          <button
+            onClick={generateRoadmap}
+            disabled={generating}
+            className="flex items-center gap-2 px-5 py-2.5 bg-primary text-on-primary rounded-lg font-semibold text-sm hover:bg-primary-fixed transition-all disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
+          >
+            {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+            {generating ? "Membuat roadmap..." : "Generate Ulang"}
+          </button>
+        )}
       </div>
     );
   }
@@ -580,17 +589,21 @@ export function RoadmapTab({ sessionId, roadmapStatus: initialStatus }: RoadmapT
         <div>
           <p className="text-base font-semibold text-on-surface mb-1">Roadmap belum tersedia</p>
           <p className="text-sm text-text-secondary max-w-xs">
-            AI akan memecah core features dari PRD menjadi spesifikasi fitur dan task detail.
+            {isOwner
+              ? "AI akan memecah core features dari PRD menjadi spesifikasi fitur dan task detail."
+              : "Pemilik PRD belum membuat roadmap untuk proyek ini."}
           </p>
         </div>
-        <button
-          onClick={generateRoadmap}
-          disabled={generating}
-          className="flex items-center gap-2 px-5 py-2.5 bg-primary text-on-primary rounded-lg font-semibold text-sm hover:bg-primary-fixed transition-all disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
-        >
-          {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
-          {generating ? "Membuat roadmap..." : "Generate Roadmap"}
-        </button>
+        {isOwner && (
+          <button
+            onClick={generateRoadmap}
+            disabled={generating}
+            className="flex items-center gap-2 px-5 py-2.5 bg-primary text-on-primary rounded-lg font-semibold text-sm hover:bg-primary-fixed transition-all disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
+          >
+            {generating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
+            {generating ? "Membuat roadmap..." : "Generate Roadmap"}
+          </button>
+        )}
       </div>
     );
   }
@@ -604,6 +617,7 @@ export function RoadmapTab({ sessionId, roadmapStatus: initialStatus }: RoadmapT
           setSelectedFeature={setSelectedFeature}
           generateRoadmap={generateRoadmap}
           generating={generating}
+          isOwner={isOwner}
         />
       </ReactFlowProvider>
 

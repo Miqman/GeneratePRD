@@ -25,6 +25,7 @@ export const prdSessions = pgTable("prd_sessions", {
   techStack: jsonb("tech_stack"),        // { layer, technology, reason }[] | null
   techStackMode: text("tech_stack_mode"), // "ai" | "self" | null
   roadmapStatus: text("roadmap_status").default("pending"), // "pending" | "ready" | "failed"
+  isPublic: boolean("is_public").default(false).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });

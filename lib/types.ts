@@ -11,6 +11,7 @@ export interface PRDSession {
   techStack?: TechStackEntry[] | null;
   techStackMode?: "ai" | "self" | null;
   roadmapStatus?: "pending" | "ready" | "failed" | null;
+  isPublic: boolean;
   createdAt: string;
   updatedAt: string;
   versions?: PRDVersion[];

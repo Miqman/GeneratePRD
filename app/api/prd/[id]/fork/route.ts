@@ -27,7 +27,13 @@ export async function POST(
       },
     });
 
-    if (!originalSession || originalSession.userId !== session.user.id) {
+    if (!originalSession) {
+      return NextResponse.json({ error: "Not found" }, { status: 404 });
+    }
+
+    // Private PRD — only owner can fork
+    // Public PRD — anyone logged in can fork
+    if (!originalSession.isPublic && originalSession.userId !== session.user.id) {
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 

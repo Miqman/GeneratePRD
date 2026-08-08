@@ -21,6 +21,7 @@ import { RoadmapTab } from "@/components/prd/RoadmapTab";
 import { TaskBoard } from "@/components/prd/TaskBoard";
 import { ImplementasiDropdown } from "@/components/prd/ImplementasiDropdown";
 import { ForkButton } from "@/components/prd/ForkButton";
+import { ShareButton } from "@/components/prd/ShareButton";
 import type { PRDSession, PRDVersion, ChatMessage } from "@/lib/types";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -43,6 +44,7 @@ export default function PRDEditorPage({
   const [currentVersion, setCurrentVersion] = useState<PRDVersion | null>(null);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [isOwner, setIsOwner] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>("preview");
   const [copied, setCopied] = useState(false);
@@ -57,6 +59,7 @@ export default function PRDEditorPage({
     try {
       const res = await fetch(`/api/prd/${id}`);
       if (!res.ok) {
+        // 401 hanya untuk PRD privat — PRD publik tidak perlu login
         if (res.status === 401) router.push("/login");
         else router.push("/");
         return;
@@ -64,6 +67,7 @@ export default function PRDEditorPage({
       const data = await res.json();
       const s: PRDSession = data.session;
       setSession(s);
+      setIsOwner(data.isOwner ?? false);
       setCurrentVersion(s.versions?.[0] || null);
       setChatMessages(
         (s.messages || []).slice().reverse().map((m: ChatMessage & { metadata?: { action?: string; revisionProposal?: { instruction: string; summary: string }; revisionApplied?: boolean } }) => ({
@@ -278,13 +282,23 @@ export default function PRDEditorPage({
         {/* Right */}
         <div className="flex items-center gap-2 shrink-0">
           <ThemeToggle />
-          <ForkButton sessionId={id} />
-          <ImplementasiDropdown
-            sessionId={id}
-            prdContent={prdContent}
-            title={session.title}
-            language={language}
-          />
+          {/* ShareButton — hanya owner */}
+          {isOwner && session && (
+            <ShareButton sessionId={id} initialIsPublic={session.isPublic} />
+          )}
+          {/* ForkButton — semua yang login bisa fork, publik/bukan pemilik */}
+          {authSession?.user && !isOwner && (
+            <ForkButton sessionId={id} />
+          )}
+          {/* ImplementasiDropdown — hanya owner (yang punya akun dan yang buat PRD) */}
+          {isOwner && (
+            <ImplementasiDropdown
+              sessionId={id}
+              prdContent={prdContent}
+              title={session.title}
+              language={language}
+            />
+          )}
         </div>
       </header>
 
@@ -383,24 +397,26 @@ export default function PRDEditorPage({
                 viewMode={viewMode}
                 onSectionVisible={setActiveSection}
                 isRevising={isStreaming}
-                onSaveContent={handleSaveContent}
+                onSaveContent={isOwner ? handleSaveContent : undefined}
               />
             </div>
 
-            {/* Chat Sidebar — right */}
-            <PRDChatPanel
-              messages={chatMessages}
-              onChat={handleChat}
-              isStreaming={isStreaming}
-              side="right"
-            />
+            {/* Chat Sidebar — right, hanya owner */}
+            {isOwner && (
+              <PRDChatPanel
+                messages={chatMessages}
+                onChat={handleChat}
+                isStreaming={isStreaming}
+                side="right"
+              />
+            )}
           </>
         )}
 
         {/* Roadmap Tab — chat overlays canvas without pushing it */}
         {mainTab === "roadmap" && (
           <div className="flex-1 relative overflow-hidden flex w-full h-full">
-            <RoadmapTab sessionId={id} roadmapStatus={session.roadmapStatus ?? null} />
+            <RoadmapTab sessionId={id} roadmapStatus={session.roadmapStatus ?? null} isOwner={isOwner} />
             {showRoadmapChat && (
               <div className="absolute left-0 top-0 h-full z-20 shadow-xl shadow-black/20 animate-fade-in-up">
                 <PRDChatPanel

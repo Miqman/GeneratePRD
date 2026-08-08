@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { GitFork, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useSession } from "@/lib/auth-client";
 
 interface ForkButtonProps {
   sessionId: string;
@@ -11,9 +12,14 @@ interface ForkButtonProps {
 export function ForkButton({ sessionId }: ForkButtonProps) {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const { data: authSession } = useSession();
 
   const handleFork = async () => {
     if (loading) return;
+    if (!authSession?.user) {
+      router.push("/login");
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch(`/api/prd/${sessionId}/fork`, { method: "POST" });

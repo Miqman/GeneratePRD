@@ -18,18 +18,21 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
-    const session = await auth.api.getSession({ headers: await headers() });
-    if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    const authSession = await auth.api.getSession({ headers: await headers() });
+    const userId = authSession?.user?.id ?? null;
 
-    // Verify ownership
     const prdSession = await db.query.prdSessions.findFirst({
       where: eq(prdSessions.id, id),
     });
-    if (!prdSession || prdSession.userId !== session.user.id) {
+
+    if (!prdSession) return NextResponse.json({ error: "Not found" }, { status: 404 });
+
+    // Private PRD — must be owner
+    if (!prdSession.isPublic && prdSession.userId !== userId) {
+      if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
       return NextResponse.json({ error: "Not found" }, { status: 404 });
     }
 
-    // Fetch features with tasks
     const features = await db.query.prdFeatures.findMany({
       where: eq(prdFeatures.sessionId, id),
       orderBy: [asc(prdFeatures.order)],

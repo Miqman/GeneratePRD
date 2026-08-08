@@ -8,6 +8,13 @@
       "when": 1783272456704,
       "tag": "0000_fantastic_vanisher",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1786178013347,
+      "tag": "0001_add_is_public_to_prd_sessions",
+      "breakpoints": true
     }
   ]
 }
