@@ -56,7 +56,29 @@ export async function POST(request: NextRequest) {
 
     // Generate PRD via AI provider
     const aiProvider = await getAIProvider();
-    const prdContent = await aiProvider.generatePRD(enrichedPrompt, language, complexity);
+
+    // Re-evaluate complexity based on enrichedPrompt (prompt + clarification answers + tech stack)
+    let finalComplexity: "simple" | "medium" | "complex" = complexity || "medium";
+    try {
+      const rawClarify = await aiProvider.clarify(enrichedPrompt, language);
+      let cleaned = rawClarify.trim();
+      const startIdx = cleaned.indexOf("{");
+      const endIdx = cleaned.lastIndexOf("}");
+      if (startIdx !== -1 && endIdx !== -1 && endIdx > startIdx) {
+        cleaned = cleaned.slice(startIdx, endIdx + 1);
+        const parsed = JSON.parse(cleaned);
+        if (parsed.complexity && ["simple", "medium", "complex"].includes(parsed.complexity)) {
+          finalComplexity = parsed.complexity;
+        }
+      }
+    } catch {
+      // Fallback: If clarification answers or techStack exist and previous complexity was simple, upgrade to medium
+      if ((answers && Object.keys(answers).length > 0) || techStack) {
+        finalComplexity = "medium";
+      }
+    }
+
+    const prdContent = await aiProvider.generatePRD(enrichedPrompt, language, finalComplexity);
 
     // Extract title from prompt (first 60 chars)
     const title =
