@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronDown, Download, Archive, Terminal, Check, Loader2, Printer } from "lucide-react";
-import type { PRDVersion, RoadmapFeature, PrdTask } from "@/lib/types";
+import type { RoadmapFeature, PrdTask } from "@/lib/types";
 
 interface ImplementasiDropdownProps {
   sessionId: string;
@@ -126,79 +126,61 @@ export function ImplementasiDropdown({ sessionId, prdContent, title, language }:
   const copyAgentPrompt = async () => {
     setLoadingPrompt(true);
     try {
-      const taskRes = await fetch(`/api/prd/${sessionId}/tasks`);
-      const tasks: PrdTask[] = taskRes.ok ? (await taskRes.json()).tasks : [];
       const apiBase = window.location.origin;
       const agentKey = process.env.NEXT_PUBLIC_AGENT_API_KEY || "dev-agent-key";
-
-      const taskList = tasks
-        .filter((t) => t.status === "belum_mulai" || t.status === "dikerjakan")
-        .slice(0, 25)
-        .map((t, i) => {
-          const blockedBy = t.blockedBy && t.blockedBy.length > 0
-            ? `\n- **Blocked by:** ${t.blockedBy.join(", ")}`
-            : "\n- **Blocked by:** None — can start immediately";
-          const criteria = t.acceptanceCriteria && t.acceptanceCriteria.length > 0
-            ? `\n- **Acceptance Criteria:**\n${t.acceptanceCriteria.map((c) => `  - [ ] ${c}`).join("\n")}`
-            : "";
-          return `### Task ${i + 1}: ${t.title}\n- **ID:** \`${t.id}\`\n- **Feature:** ${t.featureName}\n- **Priority:** ${t.priority}\n- **Description:** ${t.description}${blockedBy}${criteria}`;
-        })
-        .join("\n\n");
+      const prdEndpoint = `${apiBase}/api/prd/${sessionId}`;
+      const nextEndpoint = `${apiBase}/api/prd/${sessionId}/tasks/next`;
+      const patchEndpoint = `${apiBase}/api/prd/${sessionId}/tasks/<TASK_ID>`;
 
       const prompt = [
-        `# 🤖 AI AGENT EXECUTION INSTRUCTIONS`,
-        `> **Project:** ${title}`,
-        `> **Role:** Senior Software Engineer & Agentic Coder`,
-        `> **Goal:** Implement the tasks below in order and update task status via API.`,
+        `Kamu akan mengerjakan task dari PRD "${title}".`,
         ``,
+        `Langkah 1 — Baca PRD lengkap (sekali saja, untuk konteks):`,
+        `curl -s "${prdEndpoint}" -H "X-Agent-Key: ${agentKey}" | jq .session`,
+        ``,
+        `Langkah 2 — LOOP: kerjakan SATU task per satu, BERHENTI tiap ganti fase.`,
+        `Server yang menentukan task berikutnya (urutan UI-first sudah diatur otomatis).`,
+        `Kamu TIDAK perlu melihat seluruh backlog.`,
+        ``,
+        `Ulangi siklus ini:`,
+        `  # 1. Ambil satu task berikutnya`,
+        `  curl -s "${nextEndpoint}" -H "X-Agent-Key: ${agentKey}"`,
+        `      # respons: { done, task:{id,title,description,phase,blockedBy,acceptanceCriteria,...}, progress:{done,total,currentPhase,...} }`,
+        `      # kalau "done": true → SEMUA task selesai. BERHENTI dan lapor ke user.`,
+        ``,
+        `      # ⛔ CHECKPOINT (sebelum mulai task): bandingkan "phase" task ini`,
+        `      #    dengan task yang BARUSAN selesai. Kalau phase BERBEDA → JANGAN mulai.`,
+        `      #    BERHENTI, lapor apa yang sudah beres (mis. "✅ Fase 1 selesai — coba`,
+        `      #    dulu di browser"), lalu TUNGGU user bilang "lanjut".`,
+        `      #    Task PERTAMA di sesi ini (belum ada task sebelumnya) BUKAN checkpoint → langsung kerjakan.`,
+        ``,
+        `  # 2. Tandai mulai`,
+        `  curl -X PATCH "${patchEndpoint.replace("<TASK_ID>", "<id dari respons task next>")}" \\`,
+        `    -H "X-Agent-Key: ${agentKey}" -H "Content-Type: application/json" \\`,
+        `    -d '{"status": "dikerjakan"}'`,
+        ``,
+        `  # 3. Kerjakan task: eksplorasi kode, ikuti pola yang ada, implementasi`,
+        `  →  Gunakan title + description + acceptanceCriteria dari respons task next.`,
+        `  →  JANGAN buka atau kerjakan task lain sebelum ini selesai.`,
+        ``,
+        `  # 4. Tandai selesai (atau gagal)`,
+        `  curl -X PATCH "${patchEndpoint.replace("<TASK_ID>", "<id>")}" \\`,
+        `    -H "X-Agent-Key: ${agentKey}" -H "Content-Type: application/json" \\`,
+        `    -d '{"status": "selesai"}'   # atau "gagal" jika terblokir`,
+        ``,
+        `  # 5. Kembali ke langkah ambil task berikutnya`,
+        ``,
+        `Kalau ke-block: tandai "gagal", lanjut ke task next berikutnya.`,
+        ``,
+        `Kenapa satu per satu: tiap task dapat konteks bersih & fokus penuh → hasil lebih tajam.`,
+        `Kenapa berhenti tiap fase: user bisa verifikasi hasil tiap fase (mis. klik-klik UI`,
+        `di atas data tiruan) sebelum agent lanjut ke fase berikutnya.`,
+        `Percayakan urutan ke endpoint "task next" — jangan borong banyak task sekaligus.`,
+        ``,
+        `PRD Snapshot (konteks singkat):`,
         `---`,
-        ``,
-        `## 📄 PRD Executive Summary`,
-        prdContent.slice(0, 1500),
-        `... [Ringkasan PRD]`,
-        ``,
+        prdContent.slice(0, 800),
         `---`,
-        ``,
-        `## 🎨 UI-First Implementation Order`,
-        `Tasks are pre-ordered using UI-First methodology. You MUST follow this sequence:`,
-        `1. **UI Shell** — Build static layout with mock/hardcoded data first. No real API calls yet. Goal: the page is visible and reviewable immediately.`,
-        `2. **UI + API Connected** — Replace mock data with real API endpoints. Schema + endpoint + UI wired in one slice.`,
-        `3. **Core Interactions** — Forms, mutations, validation, optimistic updates.`,
-        `4. **Edge Cases & Polish** — Error states, empty states, loading skeletons, mobile responsiveness.`,
-        `5. **Integrations & Side Effects** — Emails, webhooks, background jobs — only after core UI is stable.`,
-        ``,
-        `> This order ensures the product is always demoable, and UI can be reviewed before backend is complete.`,
-        ``,
-        `---`,
-        ``,
-        `## 📋 Task Queue (${tasks.length} total tasks)`,
-        taskList || "(Belum ada task — silakan generate roadmap/tasks lebih dahulu)",
-        ``,
-        `---`,
-        ``,
-        `## 🔄 Real-Time Status Synchronization API`,
-        `Setiap kali kamu mulai atau menyelesaikan suatu task, kamu WAJIB meng-update statusnya via API:`,
-        ``,
-        `- **API Endpoint:** \`PATCH ${apiBase}/api/prd/${sessionId}/tasks/<TASK_ID>\``,
-        `- **Headers:** \`X-Agent-Key: ${agentKey}\`, \`Content-Type: application/json\``,
-        `- **Status Enum:** \`belum_mulai\` | \`dikerjakan\` | \`selesai\` | \`gagal\``,
-        ``,
-        `### Contoh Call HTTP / cURL:`,
-        `\`\`\`bash`,
-        `curl -X PATCH "${apiBase}/api/prd/${sessionId}/tasks/<TASK_ID>" \\`,
-        `  -H "Content-Type: application/json" \\`,
-        `  -H "X-Agent-Key: ${agentKey}" \\`,
-        `  -d '{"status": "selesai"}'`,
-        `\`\`\``,
-        ``,
-        `---`,
-        ``,
-        `## 🚀 Workflow Langkah Demi Langkah`,
-        `1. Ambil task pertama dengan status \`belum_mulai\` (ikuti urutan UI-First di atas).`,
-        `2. Kirim PATCH API untuk ubah status task tersebut menjadi \`dikerjakan\`.`,
-        `3. Tulis kode, buat unit test, dan pastikan fitur berjalan lancar.`,
-        `4. Kirim PATCH API untuk ubah status task menjadi \`selesai\` (atau \`gagal\` jika terjadi error yang memblokir).`,
-        `5. Lanjutkan ke task berikutnya.`,
       ].join("\n");
 
       await navigator.clipboard.writeText(prompt);
@@ -211,6 +193,7 @@ export function ImplementasiDropdown({ sessionId, prdContent, title, language }:
       setOpen(false);
     }
   };
+
 
   return (
     <div className="relative">

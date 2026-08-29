@@ -35,3 +35,6 @@ next-env.d.ts
 .claude/
 .gemini/
 antigravity-ide/
+
+# graphify
+graphify-out/

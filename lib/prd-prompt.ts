@@ -1,4 +1,4 @@
-﻿// ============================================================
+﻿﻿// ============================================================
 // PRD System Prompts
 // ============================================================
 
@@ -612,7 +612,26 @@ CRITICAL: You MUST generate a separate feature object for EVERY phase listed. If
 
 For EACH feature/phase, generate:
 1. A complete feature specification (goal, user stories, done criteria, and ALL sub-features listed under that phase)
-2. A task breakdown of 6-10 vertical slices -- NOT horizontal layers
+2. A task breakdown of 8-15 vertical slices -- NOT horizontal layers
+
+## How to Mine Tasks (READ THIS CAREFULLY)
+Tasks must come from THREE sources combined — do NOT rely on Core Features alone:
+
+### Source 1: Core Features sub-bullets
+Each bullet point under a phase = at least 1 task. Complex ones (payments, file uploads, admin panels, webhooks) = 2-3 tasks each.
+
+### Source 2: User Flow / User Journey sections
+If the PRD has a "User Flow", "User Journey", "Alur Pengguna", or similar section:
+- Scan EVERY step or screen listed in those flows.
+- Each distinct screen, page, or interaction step = at least 1 task (UI shell + connected).
+- Example: if the flow mentions "Halaman Login → Halaman Dashboard → Halaman Detail Produk → Halaman Checkout → Halaman Sukses", that is 5 screens → at minimum 5 tasks (one UI shell task + one connected task each, or combined if simple).
+- Cross-reference each user flow step to the appropriate feature/phase. If it clearly belongs to Fase 1, add it to Fase 1 tasks.
+
+### Source 3: Requirements / Non-Functional Requirements
+Each constraint in the Requirements section that requires implementation (e.g., "email confirmation", "rate limiting", "audit log", "mobile responsive", "skeleton loader") = 1 task, assigned to the most relevant phase.
+
+### Task Synthesis Rule
+After collecting tasks from all 3 sources, deduplicate and merge overlapping tasks. Order them using the UI-First rule below. Aim for 8-15 tasks per feature — more tasks is BETTER than too few, as long as each one is independently demoable.
 
 ## Vertical Slice Rules (CRITICAL)
 Each task must be a narrow but COMPLETE path through every layer needed for that user-facing behaviour to work.
@@ -639,8 +658,9 @@ This order enables: (a) design review before backend exists, (b) AI agents can w
 - subFeatures: Extract EVERY bullet point listed under that phase (typically 2-4). Each must have "name", "description", "goal", "doneWhen". If the PRD sub-feature description has no explicit Done When, INFER 1-2 concrete criteria from the description itself.
 - userStories: 2-3 per feature. INFER them from the sub-feature descriptions if not stated in the PRD.
 - doneWhen: 2-3 Given/When/Then criteria per feature. INFER from sub-feature descriptions if not stated.
-- tasks: 6-10 vertical-slice tasks per feature, ordered UI-first (see UI-First Ordering Rule above).
+- tasks: 8-15 vertical-slice tasks per feature, ordered UI-first (see UI-First Ordering Rule above).
 - For each sub-feature, generate at least 1-2 tasks that cover it end-to-end. More complex sub-features (payments, file uploads, webhooks, admin panels) deserve 2-3 tasks each.
+- For each user flow screen/step relevant to this feature, generate at least 1 task (may combine UI shell + connected into one task if the screen is simple).
 - blockedBy: array of task TITLES (from the same feature) that must complete first. Use [] if can start immediately.
 - acceptanceCriteria: 2-3 concrete verifiable sentences (can be checked by opening the app). Plain sentences, not Given/When/Then.
 - Task description: 1-2 sentences about WHAT the user can do end-to-end. Mention layers covered (schema, API, UI) briefly.
@@ -661,6 +681,9 @@ GOOD — Task 1 (UI shell, no backend needed):
 
 GOOD — Task 2 (UI connected to real API):
 { "title": "Halaman booking menampilkan data lapangan dan slot nyata dari database", "description": "Ganti data mock dengan GET /api/courts. Mencakup: schema tabel courts & slots, endpoint GET /api/courts, dan wiring ke komponen UI yang sudah ada.", "priority": "utama", "blockedBy": ["Halaman booking tampil dengan layout dan data mock"], "acceptanceCriteria": ["Minimal 1 lapangan dari DB muncul di halaman", "Slot yang sudah dipesan tampil disabled", "Loading skeleton muncul saat data sedang diambil"] }
+
+GOOD — Task from User Flow step (checkout screen):
+{ "title": "Halaman checkout tampil dengan ringkasan pemesanan dan pilihan metode bayar", "description": "Buat halaman /checkout dengan summary order (nama lapangan, slot, harga) dan pilihan QRIS/e-wallet menggunakan data mock. Mined from user flow: step 'Checkout Page'.", "priority": "utama", "blockedBy": ["Halaman booking menampilkan data lapangan dan slot nyata dari database"], "acceptanceCriteria": ["Halaman /checkout tampil dengan ringkasan order", "Pilihan metode pembayaran QRIS/e-wallet tersedia", "Tombol 'Bayar Sekarang' bisa diklik"] }
 
 GOOD — Task 3 (side effect, last):
 { "title": "User menerima email konfirmasi setelah booking berhasil", "description": "Setelah booking tersimpan, email otomatis terkirim berisi nama lapangan, tanggal, waktu, dan total harga.", "priority": "opsional", "blockedBy": ["User bisa submit booking dan booking tersimpan di database"], "acceptanceCriteria": ["Email terkirim dalam 30 detik setelah booking sukses", "Email berisi nama lapangan, tanggal, waktu, harga", "Link status booking ada di email"] }
@@ -707,21 +730,23 @@ IMPORTANT:
 - Every feature must have all fields: name, phase, priority, description, goal, userStories, doneWhen, subFeatures, icon, tasks.
 - Every task MUST have: title, description, priority ("utama" or "opsional"), blockedBy (array of task titles), acceptanceCriteria (array of 2-3 strings).
 - blockedBy uses task TITLES not numbers. Tasks with no dependencies use blockedBy: [].
-- 6 to 10 tasks per feature. Each must be independently demoable.
+- 8 to 15 tasks per feature. Each must be independently demoable. Aim high — more tasks = better coverage.
+- Mine tasks from ALL THREE sources: Core Features sub-bullets + User Flow screens/steps + Requirements constraints.
 - Tasks MUST follow UI-First order: static UI shell → connected UI → interactions → edge cases → integrations/side effects.`;
 }
+
 export function parseAgenticResponse(response: any):
   | { type: "text"; text: string }
   | {
-    type: "tool_call";
-    toolInput: {
-      revisionInstruction: string;
-      sectionsAffected: string[];
-      changeType: "normal" | "destructive";
-      revisionSummary: string;
-    };
-    confirmationText: string;
-  } {
+      type: "tool_call";
+      toolInput: {
+        revisionInstruction: string;
+        sectionsAffected: string[];
+        changeType: "normal" | "destructive";
+        revisionSummary: string;
+      };
+      confirmationText: string;
+    } {
   const message = response.choices?.[0]?.message;
 
   // Tool call detected
